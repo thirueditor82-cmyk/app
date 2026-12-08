@@ -1,0 +1,20 @@
+{
+  "_comment": "PLACEHOLDER. Replace this file with the google-services.json from your own Firebase project (Firebase AI Logic enabled). Until then the app builds and runs, but Buddy shows a 'Connect Firebase' message instead of calling Gemini.",
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "studybuddy-placeholder",
+    "storage_bucket": "studybuddy-placeholder.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+        "android_client_info": { "package_name": "com.studybuddy.app" }
+      },
+      "oauth_client": [],
+      "api_key": [ { "current_key": "PLACEHOLDER_API_KEY" } ],
+      "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+    }
+  ],
+  "configuration_version": "1"
+}

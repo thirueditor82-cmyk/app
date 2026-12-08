@@ -1,0 +1,154 @@
+package com.studybuddy.app.core.data.db
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface ChatDao {
+    @Query("SELECT * FROM conversations ORDER BY updatedAt DESC")
+    fun conversations(): Flow<List<ConversationEntity>>
+
+    @Query("SELECT * FROM conversations WHERE id = :id")
+    fun conversation(id: Long): Flow<ConversationEntity?>
+
+    @Query("SELECT * FROM messages WHERE conversationId = :id ORDER BY createdAt, id")
+    fun messages(id: Long): Flow<List<MessageEntity>>
+
+    @Query("SELECT * FROM messages WHERE conversationId = :id ORDER BY createdAt, id")
+    suspend fun messagesOnce(id: Long): List<MessageEntity>
+
+    @Insert
+    suspend fun insertConversation(c: ConversationEntity): Long
+
+    @Insert
+    suspend fun insertMessage(m: MessageEntity): Long
+
+    @Query("UPDATE conversations SET title = :title WHERE id = :id")
+    suspend fun rename(id: Long, title: String)
+
+    @Query("UPDATE conversations SET updatedAt = :time WHERE id = :id")
+    suspend fun touch(id: Long, time: Long)
+
+    @Query("DELETE FROM conversations WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+abstract class FlashcardDao {
+    @Query("SELECT * FROM flashcard_decks ORDER BY createdAt DESC")
+    abstract fun decks(): Flow<List<FlashcardDeckEntity>>
+
+    @Query("SELECT * FROM flashcards WHERE deckId = :deckId ORDER BY id")
+    abstract fun cards(deckId: Long): Flow<List<FlashcardEntity>>
+
+    @Query("SELECT deckId AS deckId, COUNT(*) AS total, SUM(CASE WHEN known THEN 1 ELSE 0 END) AS known FROM flashcards GROUP BY deckId")
+    abstract fun deckCounts(): Flow<List<DeckCount>>
+
+    @Insert
+    abstract suspend fun insertDeck(deck: FlashcardDeckEntity): Long
+
+    @Insert
+    abstract suspend fun insertCards(cards: List<FlashcardEntity>)
+
+    @Query("UPDATE flashcards SET known = :known WHERE id = :id")
+    abstract suspend fun setKnown(id: Long, known: Boolean)
+
+    @Query("UPDATE flashcards SET known = 0 WHERE deckId = :deckId")
+    abstract suspend fun resetDeck(deckId: Long)
+
+    @Query("DELETE FROM flashcard_decks WHERE id = :deckId")
+    abstract suspend fun deleteDeck(deckId: Long)
+
+    @Transaction
+    open suspend fun createDeck(title: String, cards: List<Pair<String, String>>): Long {
+        val id = insertDeck(FlashcardDeckEntity(title = title, createdAt = System.currentTimeMillis()))
+        insertCards(cards.map { FlashcardEntity(deckId = id, front = it.first, back = it.second) })
+        return id
+    }
+}
+
+data class DeckCount(val deckId: Long, val total: Int, val known: Int)
+
+@Dao
+interface QuizDao {
+    @Insert
+    suspend fun insert(result: QuizResultEntity)
+
+    @Query("SELECT * FROM quiz_results ORDER BY takenAt DESC LIMIT 20")
+    fun recent(): Flow<List<QuizResultEntity>>
+}
+
+@Dao
+abstract class PlannerDao {
+    @Query("SELECT * FROM exams ORDER BY date")
+    abstract fun exams(): Flow<List<ExamEntity>>
+
+    @Insert
+    abstract suspend fun insertExam(exam: ExamEntity)
+
+    @Query("DELETE FROM exams WHERE id = :id")
+    abstract suspend fun deleteExam(id: Long)
+
+    @Query("SELECT * FROM plan_items ORDER BY date, id")
+    abstract fun planItems(): Flow<List<PlanItemEntity>>
+
+    @Query("SELECT * FROM plan_items WHERE date = :date ORDER BY id")
+    abstract suspend fun itemsFor(date: String): List<PlanItemEntity>
+
+    @Query("DELETE FROM plan_items")
+    abstract suspend fun clearPlan()
+
+    @Insert
+    abstract suspend fun insertItems(items: List<PlanItemEntity>)
+
+    @Query("UPDATE plan_items SET done = :done WHERE id = :id")
+    abstract suspend fun setDone(id: Long, done: Boolean)
+
+    @Transaction
+    open suspend fun replacePlan(items: List<PlanItemEntity>) {
+        clearPlan()
+        insertItems(items)
+    }
+}
+
+@Dao
+abstract class StudyDao {
+    @Query("SELECT * FROM study_days ORDER BY date DESC")
+    abstract fun all(): Flow<List<StudyDayEntity>>
+
+    @Query("SELECT * FROM study_days ORDER BY date DESC")
+    abstract suspend fun allOnce(): List<StudyDayEntity>
+
+    @Query("SELECT * FROM study_days WHERE date = :date")
+    abstract suspend fun day(date: String): StudyDayEntity?
+
+    @Upsert
+    abstract suspend fun upsert(day: StudyDayEntity)
+
+    @Transaction
+    open suspend fun addMinutes(date: String, minutes: Int) {
+        if (minutes <= 0) return
+        val current = day(date)?.minutes ?: 0
+        upsert(StudyDayEntity(date, current + minutes))
+    }
+}
+
+@Dao
+interface AppLimitDao {
+    @Query("SELECT * FROM app_limits ORDER BY label")
+    fun limits(): Flow<List<AppLimitEntity>>
+
+    @Query("SELECT * FROM app_limits")
+    suspend fun limitsOnce(): List<AppLimitEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(limit: AppLimitEntity)
+
+    @Query("DELETE FROM app_limits WHERE packageName = :pkg")
+    suspend fun delete(pkg: String)
+}

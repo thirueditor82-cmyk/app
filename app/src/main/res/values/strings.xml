@@ -1,0 +1,346 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated: edit the source table, not this file. -->
+<resources>
+    <string name="app_name">Study Buddy</string>
+    <string name="back">Back</string>
+    <string name="retry">Try again</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="remove">Remove</string>
+    <string name="close">Close</string>
+    <string name="copy">Copy</string>
+    <string name="next">Next</string>
+    <string name="edit">Edit</string>
+    <string name="allow">Allow</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="start">Start</string>
+    <string name="pause">Pause</string>
+    <string name="reset">Reset</string>
+    <string name="skip">Skip</string>
+    <string name="send">Send</string>
+    <string name="stop">Stop</string>
+    <string name="intro1_title">Meet your study buddy</string>
+    <string name="intro1_body">Ask anything, any subject. Buddy explains step by step, in simple words and your own language.</string>
+    <string name="intro2_title">Tools that make studying easier</string>
+    <string name="intro2_body">Quizzes, flashcards, summaries, study plans and exam prep, all one tap away.</string>
+    <string name="intro3_title">Stay focused, kindly</string>
+    <string name="intro3_body">Focus Guard gently limits distracting apps and reminds you to take healthy breaks.</string>
+    <string name="get_started">Get started</string>
+    <string name="choose_language">Choose your language</string>
+    <string name="choose_language_body">You can change this any time in Settings. Buddy replies in whatever language you write in.</string>
+    <string name="about_you">A little about you</string>
+    <string name="about_you_body">This helps Buddy match explanations to your level.</string>
+    <string name="your_name">Your name</string>
+    <string name="your_level">Your class or level</string>
+    <string name="perm_usage_title">Usage access</string>
+    <string name="perm_usage_body">Lets Focus Guard see how long you use each app today, so it can keep your limits. This data stays on your phone.</string>
+    <string name="perm_overlay_title">Display over other apps</string>
+    <string name="perm_overlay_body">Lets Focus Guard show a calm break screen on top of an app when its time is up.</string>
+    <string name="perm_notif_title">Notifications</string>
+    <string name="perm_notif_body">For study reminders, Pomodoro alerts and to show that Focus Guard is running.</string>
+    <string name="allowed">Allowed</string>
+    <string name="open_settings">Open settings</string>
+    <string name="skip_for_now">Skip for now</string>
+    <string name="good_morning">Good morning</string>
+    <string name="good_afternoon">Good afternoon</string>
+    <string name="good_evening">Good evening</string>
+    <string name="what_to_study">What would you like to study today?</string>
+    <string name="sugg_explain_title">Explain a topic</string>
+    <string name="sugg_explain_example">Explain photosynthesis simply</string>
+    <string name="sugg_quiz_title">Quiz me</string>
+    <string name="sugg_quiz_example">Quiz me on fractions with 5 questions</string>
+    <string name="sugg_summarise_title">Summarise notes</string>
+    <string name="sugg_summarise_example">Summarise these notes: </string>
+    <string name="sugg_plan_title">Plan my week</string>
+    <string name="sugg_plan_example">Help me plan my study week for exams</string>
+    <string name="ask_placeholder">Ask Buddy anything…</string>
+    <string name="reply_placeholder">Reply to Buddy…</string>
+    <string name="add_file">Add file</string>
+    <string name="scan">Scan with camera</string>
+    <string name="voice">Speak</string>
+    <string name="voice_prompt">Ask Buddy…</string>
+    <string name="voice_unavailable">Voice input isn\'t available on this phone</string>
+    <string name="chat_history">Chat history</string>
+    <string name="new_chat">New chat</string>
+    <string name="photo">Photo</string>
+    <string name="file_not_supported">Please pick a photo or a PDF (up to 15 MB)</string>
+    <string name="default_photo_prompt">Please help me with what\'s in this photo.</string>
+    <string name="default_pdf_prompt">Please help me understand this document.</string>
+    <string name="chip_hint">Give me a hint</string>
+    <string name="chip_simpler">Explain simpler</string>
+    <string name="chip_example">Give an example</string>
+    <string name="chip_quiz">Quiz me</string>
+    <string name="focus_pill_off">Focus Guard off · Tap to set up</string>
+    <string name="focus_pill_on">Focus Guard on</string>
+    <string name="focus_pill_left">Focus Guard on · %1$s left today</string>
+    <string name="focus_pill_permission">Focus Guard · needs permission</string>
+    <string name="search_chats">Search chats</string>
+    <string name="no_chats_yet">Your chats will appear here.</string>
+    <string name="no_results">No chats found.</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="earlier">Earlier</string>
+    <string name="delete_chat_title">Delete this chat?</string>
+    <string name="study_tools">Study Tools</string>
+    <string name="focus_guard">Focus Guard</string>
+    <string name="reports">Reports</string>
+    <string name="settings">Settings</string>
+    <string name="error_not_configured">Buddy isn\'t connected yet. Add your Firebase project\'s google-services.json (with Firebase AI Logic turned on) and rebuild the app.</string>
+    <string name="error_offline">You seem to be offline. Check your internet and try again.</string>
+    <string name="error_busy">Buddy is a little busy right now. Please try again in a minute.</string>
+    <string name="error_blocked">Buddy can\'t help with that one. Let\'s try a different question!</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="camera_hint">Fit the problem or page inside the screen</string>
+    <string name="camera_error">The camera couldn\'t start. Please try again.</string>
+    <string name="camera_permission_needed">Study Buddy needs the camera to scan problems and notes.</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="tool_problem">Problem Solver</string>
+    <string name="tool_problem_sub">Type or snap a problem, see every step</string>
+    <string name="tool_quiz">Quiz Maker</string>
+    <string name="tool_quiz_sub">Multiple-choice quizzes on any topic</string>
+    <string name="tool_flashcards">Flashcards</string>
+    <string name="tool_flashcards_sub">Flip cards from a topic or your notes</string>
+    <string name="tool_summariser">Summariser</string>
+    <string name="tool_summariser_sub">Text, PDF or photo → key points</string>
+    <string name="tool_planner">Study Planner</string>
+    <string name="tool_planner_sub">A day-by-day timetable with reminders</string>
+    <string name="tool_exam">Exam Prep</string>
+    <string name="tool_exam_sub">Important topics, tips and practice tests</string>
+    <string name="tool_writing">Writing Helper</string>
+    <string name="tool_writing_sub">Ideas, outlines, grammar and clarity</string>
+    <string name="tool_tips">Study Tips</string>
+    <string name="tool_tips_sub">Memory tricks, focus and beating stress</string>
+    <string name="type_problem">Type your problem</string>
+    <string name="take_photo">Take photo</string>
+    <string name="from_gallery">Gallery</string>
+    <string name="remove_photo">Remove photo</string>
+    <string name="full_solution">Full solution</string>
+    <string name="hints_only">Hints only</string>
+    <string name="solve_it">Solve it</string>
+    <string name="give_hint">Give me a hint</string>
+    <string name="another_hint">Another hint</string>
+    <string name="show_solution">Show solution</string>
+    <string name="paste_text">Paste your text or notes</string>
+    <string name="pick_pdf">Pick PDF</string>
+    <string name="scan_page">Scan page</string>
+    <string name="summarise">Summarise</string>
+    <string name="make_flashcards_from_this">Make flashcards from this</string>
+    <string name="subject_or_chapter">Subject or chapter</string>
+    <string name="exam_in">My exam is in</string>
+    <string name="days_n">%1$d days</string>
+    <string name="topics_and_tips">Important topics &amp; tips</string>
+    <string name="practice_test">Practice test</string>
+    <string name="mode_brainstorm">Brainstorm</string>
+    <string name="mode_outline">Outline</string>
+    <string name="mode_grammar">Fix grammar</string>
+    <string name="mode_clarity">Improve clarity</string>
+    <string name="hint_brainstorm">What are you writing about?</string>
+    <string name="hint_outline">Your topic or assignment</string>
+    <string name="hint_grammar">Paste the text to check</string>
+    <string name="hint_clarity">Paste the text to improve</string>
+    <string name="help_me_write">Help me</string>
+    <string name="tips_memory">Memory tricks</string>
+    <string name="tips_focus">Focus techniques</string>
+    <string name="tips_procrastination">Beat procrastination</string>
+    <string name="tips_stress">Exam stress</string>
+    <string name="ask_buddy_more">Ask Buddy for more</string>
+    <string name="quiz_topic">Quiz topic</string>
+    <string name="difficulty">Difficulty</string>
+    <string name="easy">Easy</string>
+    <string name="medium">Medium</string>
+    <string name="hard">Hard</string>
+    <string name="questions_count">Number of questions</string>
+    <string name="start_quiz">Start quiz</string>
+    <string name="making_quiz">Buddy is writing your quiz…</string>
+    <string name="quiz_failed">Buddy couldn\'t make a quiz on that. Try a different or more specific topic.</string>
+    <string name="question_x_of_y">Question %1$d of %2$d</string>
+    <string name="check_answer">Check answer</string>
+    <string name="correct">Correct! 🎉</string>
+    <string name="not_quite">Not quite, here\'s why</string>
+    <string name="next_question">Next question</string>
+    <string name="see_score">See my score</string>
+    <string name="score_great">Amazing work! You really know this.</string>
+    <string name="score_good">Nice job! A little more practice and you\'ve got it.</string>
+    <string name="score_keep_going">Good effort! Every mistake is a step toward learning.</string>
+    <string name="try_again">Try again</string>
+    <string name="new_quiz">New quiz</string>
+    <string name="from_topic">From a topic</string>
+    <string name="from_notes">From my notes</string>
+    <string name="paste_notes">Paste your notes</string>
+    <string name="flashcard_topic">Topic</string>
+    <string name="make_flashcards">Make flashcards</string>
+    <string name="my_decks">My decks</string>
+    <string name="deck_progress">%1$d of %2$d known</string>
+    <string name="my_notes">My notes</string>
+    <string name="flashcards_failed">Buddy couldn\'t make cards from that. Try adding a bit more detail.</string>
+    <string name="round_done">Round complete!</string>
+    <string name="round_summary">You knew %1$d of %2$d cards this round.</string>
+    <string name="study_learning_again">Study the ones I\'m learning</string>
+    <string name="reset_deck">Start the deck again</string>
+    <string name="card_x_of_y">Card %1$d of %2$d</string>
+    <string name="tap_to_flip">Tap the card to flip it</string>
+    <string name="still_learning">Still learning</string>
+    <string name="know_it">Know it</string>
+    <string name="your_exams">Your exams</string>
+    <string name="subject">Subject</string>
+    <string name="add_exam">Add exam</string>
+    <string name="free_time_per_day">Free time per day</string>
+    <string name="make_timetable">Make my timetable</string>
+    <string name="daily_reminder">Daily study reminder</string>
+    <string name="reminder_at">At %1$s</string>
+    <string name="your_timetable">Your timetable</string>
+    <string name="task_final_revision">Final revision: key points and summary notes. Sleep well!</string>
+    <string name="task_practice_test">Practice test, then review your mistakes</string>
+    <string name="task_practice_questions">Practice questions on each topic</string>
+    <string name="task_learn_new">Learn new topics and make short notes</string>
+    <string name="reminder_title">Time to study 📚</string>
+    <string name="reminder_generic">Even 15 minutes today makes a difference. Open Study Buddy to begin!</string>
+    <string name="reminder_plan">Today\'s plan: %1$s</string>
+    <string name="channel_reminders">Study reminders</string>
+    <string name="channel_pomodoro">Pomodoro timer</string>
+    <string name="channel_focus">Focus Guard</string>
+    <string name="focus_on_sub">Watching distracting apps and breaks</string>
+    <string name="focus_off_sub">Turn on to limit distracting apps</string>
+    <string name="pomodoro">Pomodoro</string>
+    <string name="study_session">study session</string>
+    <string name="short_break">short break</string>
+    <string name="sessions_done">%1$d sessions done today</string>
+    <string name="distracting_apps">Distracting apps</string>
+    <string name="no_apps_yet">No apps yet. Add the apps that distract you most.</string>
+    <string name="add_apps">Add apps</string>
+    <string name="breaks">Breaks</string>
+    <string name="break_reminder">Break reminder</string>
+    <string name="break_reminder_sub">After %1$d min of phone use, rest for %2$d min</string>
+    <string name="every">Every</string>
+    <string name="break_length">Break length</string>
+    <string name="daily_phone_limit">Daily phone limit</string>
+    <string name="study_time">Study time</string>
+    <string name="study_time_lock">Lock distracting apps during study time</string>
+    <string name="study_time_sub">Distracting apps stay closed in this time window</string>
+    <string name="starts">Starts</string>
+    <string name="ends">Ends</string>
+    <string name="how_focus_guard_works">How Focus Guard works &amp; privacy</string>
+    <string name="daily_limit_x">Daily limit: %1$s</string>
+    <string name="remove_app">Remove from list</string>
+    <string name="pick_distracting_app">Pick a distracting app</string>
+    <string name="search_apps">Search apps</string>
+    <string name="enter_parent_pin">Enter parent PIN</string>
+    <string name="wrong_pin">That PIN isn\'t right</string>
+    <string name="choose_pin">Choose a 4-digit parent PIN</string>
+    <string name="confirm_pin">Enter the PIN again</string>
+    <string name="pins_dont_match">The PINs didn\'t match. Try again.</string>
+    <string name="lock_title_break">Time for a break</string>
+    <string name="lock_title_study">It\'s study time</string>
+    <string name="lock_msg_app_limit">You\'ve reached today\'s %1$s limit on %2$s. Great job noticing. Let\'s recharge.</string>
+    <string name="lock_msg_total_limit">You\'ve reached today\'s %1$s phone limit. Great job noticing. Let\'s recharge.</string>
+    <string name="lock_msg_study_time">Study time runs until %1$s, so %2$s is resting for now. Let\'s learn something cool!</string>
+    <string name="lock_msg_break">You\'ve been on your phone for %1$s. Let\'s rest your eyes and stretch a little.</string>
+    <string name="break_left">break left</string>
+    <string name="study_time_left">study time left</string>
+    <string name="until_tomorrow">until tomorrow</string>
+    <string name="break_idea">Break idea</string>
+    <string name="open_study_buddy">Open Study Buddy</string>
+    <string name="go_home_screen">Go to home screen</string>
+    <string name="parent_unlock">Parent unlock with PIN</string>
+    <string name="focus_notification_title">Focus Guard is on</string>
+    <string name="focus_notification_text">Helping you stay focused</string>
+    <string name="focus_notification_break">Break time. Rest your eyes 🌿</string>
+    <string name="focus_notification_left">%1$s of phone time left today</string>
+    <string name="focus_notification_apps">Watching %1$d distracting apps</string>
+    <string name="pomodoro_study_done_title">Study session done! 🎉</string>
+    <string name="pomodoro_study_done_text">Great focus. Take a 5-minute break: stretch, drink water.</string>
+    <string name="pomodoro_break_done_title">Break\'s over</string>
+    <string name="pomodoro_break_done_text">Ready for another focused session?</string>
+    <string name="info_what_title">What Focus Guard does</string>
+    <string name="info_what_body">Focus Guard helps you (or your parent) keep phone time healthy. You choose distracting apps and a daily limit for each. When a limit is reached, during your study-time schedule, or after long continuous use, a calm break screen appears over that app.</string>
+    <string name="info_usage_title">Usage access (PACKAGE_USAGE_STATS)</string>
+    <string name="info_usage_body">Used only to measure how many minutes you spend in each app today and which app is open right now, so limits and breaks work and your weekly report can show screen time.</string>
+    <string name="info_overlay_title">Display over other apps (SYSTEM_ALERT_WINDOW)</string>
+    <string name="info_overlay_body">Used only to show the Focus Guard break screen on top of a distracting app when its time is up. It never reads what is on your screen.</string>
+    <string name="info_service_title">Always-on monitor (foreground service)</string>
+    <string name="info_service_body">While Focus Guard is on, a small notification shows that it is running. It checks the app in front every few seconds. Turn Focus Guard off and it stops completely.</string>
+    <string name="info_boot_title">Restart after reboot</string>
+    <string name="info_boot_body">If Focus Guard was on, it starts again after your phone restarts so limits keep working.</string>
+    <string name="info_privacy_title">Your data stays on your phone</string>
+    <string name="info_privacy_body">App usage, limits, chats, flashcards and plans are stored only on this phone. Usage data is never uploaded or shared. Only your questions to Buddy are sent to Google\'s Gemini AI to get an answer.</string>
+    <string name="info_control_title">You\'re in control</string>
+    <string name="info_control_body">You can change limits, pause Focus Guard, or remove permissions in Android Settings at any time. A parent can set a 4-digit PIN so limits can\'t be changed without them.</string>
+    <string name="weekly_report">Weekly report</string>
+    <string name="study_time_label">Study time</string>
+    <string name="screen_time_label">Screen time</string>
+    <string name="report_needs_usage">Allow usage access in Focus Guard to see your screen time here.</string>
+    <string name="total_study">Total study</string>
+    <string name="best_day">Best day</string>
+    <string name="streak">Streak</string>
+    <string name="most_used_app">Most-used distracting app</string>
+    <string name="time_per_app">Time per distracting app (7 days)</string>
+    <string name="report_privacy">All of this is calculated on your phone and never uploaded.</string>
+    <string name="learner">Learner</string>
+    <string name="streak_label">%1$d-day study streak</string>
+    <string name="section_study">Study</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="section_focus">Focus Guard</string>
+    <string name="section_more">More</string>
+    <string name="language">Language</string>
+    <string name="level">Level</string>
+    <string name="daily_goal">Daily study goal</string>
+    <string name="light">Light</string>
+    <string name="dark">Dark</string>
+    <string name="system">System</string>
+    <string name="app_limits">App limits</string>
+    <string name="every_n_min">Every %1$d min</string>
+    <string name="parent_pin">Parent PIN</string>
+    <string name="study_reminders">Study reminders</string>
+    <string name="privacy_data">Privacy &amp; data</string>
+    <string name="stored_on_phone">Stored on this phone</string>
+    <string name="about">About</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="pin_explainer">The parent PIN is needed to turn Focus Guard off, loosen limits or unlock an app early.</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="remove_pin">Remove PIN</string>
+    <string name="privacy_body">Your chats, flashcards, quizzes, plans and phone-usage data are stored only on this phone. Usage data is never uploaded. When you ask Buddy something, your message (and any photo or PDF you attach) is sent to Google\'s Gemini AI through Firebase to create the answer.</string>
+    <string name="delete_all_data">Delete all my data</string>
+    <string name="delete_all_confirm">This deletes all chats, flashcards, quizzes, plans, limits and settings from this phone. This can\'t be undone.</string>
+    <string name="about_body">Study Buddy %1$s\nA friendly AI study companion. Answers are made by AI and can sometimes be wrong, so check important facts.</string>
+    <string-array name="break_tips">
+        <item>Drink a glass of water 💧</item>
+        <item>Stand up and stretch your arms and back</item>
+        <item>Look at something 6 metres away for 20 seconds</item>
+        <item>Take 5 slow, deep breaths</item>
+        <item>Walk around the room for a minute</item>
+        <item>Roll your shoulders and relax your neck</item>
+        <item>Close your eyes and rest them for a moment</item>
+        <item>Have a healthy snack, like fruit or nuts</item>
+    </string-array>
+    <string-array name="tips_memory">
+        <item>Teach it: explain the idea out loud as if to a friend. Gaps in your explanation show what to review.</item>
+        <item>Use spaced repetition: review after 1 day, 3 days, then a week. Flashcards make this easy.</item>
+        <item>Make mnemonics: turn a list into a funny sentence or acronym.</item>
+        <item>Draw it: a quick diagram or mind map often sticks better than words.</item>
+        <item>Test yourself instead of re-reading. Recalling is what builds memory.</item>
+    </string-array>
+    <string-array name="tips_focus">
+        <item>Try the Pomodoro method: 25 minutes of focus, then a 5-minute break.</item>
+        <item>Put your phone in another room, or turn on Focus Guard.</item>
+        <item>Start each session by writing one small, clear goal.</item>
+        <item>Keep only what you need on your desk.</item>
+        <item>Switch subjects every hour or two to stay fresh.</item>
+    </string-array>
+    <string-array name="tips_procrastination">
+        <item>Use the 2-minute rule: start with something that takes just 2 minutes.</item>
+        <item>Break big tasks into tiny steps and tick them off.</item>
+        <item>Plan when and where you\'ll study, not just what.</item>
+        <item>Reward yourself after a focused session.</item>
+        <item>Be kind to yourself. Starting late is better than not starting.</item>
+    </string-array>
+    <string-array name="tips_stress">
+        <item>Breathe in for 4, hold for 4, out for 6. Repeat 5 times.</item>
+        <item>Sleep well before an exam. Rested brains remember more.</item>
+        <item>Do a practice test in exam-like conditions to feel ready.</item>
+        <item>Move your body: a short walk calms the mind.</item>
+        <item>Talk to someone you trust if you feel overwhelmed. You\'re not alone.</item>
+    </string-array>
+</resources>

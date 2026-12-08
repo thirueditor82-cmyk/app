@@ -1,0 +1,57 @@
+package com.studybuddy.app.onboarding
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.studybuddy.app.core.data.prefs.SettingsRepository
+import com.studybuddy.app.settings.Languages
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** Onboarding steps, in order. Intro has 3 pages inside it. */
+enum class OnboardingStep { INTRO, LANGUAGE, PROFILE, PERM_USAGE, PERM_OVERLAY, PERM_NOTIFICATIONS }
+
+@HiltViewModel
+class OnboardingViewModel @Inject constructor(
+    private val settings: SettingsRepository,
+    private val handle: SavedStateHandle,
+) : ViewModel() {
+
+    // SavedStateHandle keeps progress when the activity is recreated for a language change.
+    val step: StateFlow<OnboardingStep> = handle.getStateFlow("step", OnboardingStep.INTRO)
+    val name: StateFlow<String> = handle.getStateFlow("name", "")
+    val level: StateFlow<String> = handle.getStateFlow("level", "")
+    val language: StateFlow<String> = handle.getStateFlow("language", "en")
+
+    fun next() {
+        val all = OnboardingStep.entries
+        val i = all.indexOf(step.value)
+        if (i < all.lastIndex) handle["step"] = all[i + 1]
+    }
+
+    fun back() {
+        val all = OnboardingStep.entries
+        val i = all.indexOf(step.value)
+        if (i > 0) handle["step"] = all[i - 1]
+    }
+
+    fun setName(value: String) { handle["name"] = value.take(40) }
+    fun setLevel(value: String) { handle["level"] = value }
+
+    fun chooseLanguage(tag: String) {
+        handle["language"] = tag
+        handle["step"] = OnboardingStep.PROFILE
+        viewModelScope.launch { settings.setLanguage(tag) }
+        Languages.apply(tag) // recreates the activity in the new language
+    }
+
+    fun saveProfile() = viewModelScope.launch { settings.setProfile(name.value, level.value) }
+
+    fun finish(onDone: () -> Unit) = viewModelScope.launch {
+        settings.setProfile(name.value, level.value)
+        settings.completeOnboarding()
+        onDone()
+    }
+}
