@@ -60,7 +60,13 @@ def tap_scrolling(text, swipes=6):
     for _ in range(swipes):
         if tap(text, required=False, tries=2):
             return True
-        adb("shell", "input", "swipe", "540", "1700", "540", "700", "400")
+        w, h = screen_size()
+        adb("shell", "input", "swipe", str(w // 2), str(h * 3 // 4), str(w // 2), str(h // 4), "400")
         time.sleep(1)
     shot("missing-" + text.replace(" ", "_"))
     return False
+
+
+def screen_size():
+    m = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
+    return (int(m.group(1)), int(m.group(2))) if m else (1080, 1920)

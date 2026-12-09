@@ -143,36 +143,6 @@ fun FocusGuardScreen(navigator: Navigator, vm: FocusGuardViewModel = hiltViewMod
             }
         }
 
-        // Pomodoro
-        SectionLabel(stringResource(R.string.pomodoro))
-        SbCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                RingProgress(timer.progress, size = 200.dp, track = c.divider) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(Dates.countdown(timer.remainingMs), style = MaterialTheme.typography.headlineLarge, color = c.text)
-                        Text(
-                            stringResource(if (timer.phase == PomodoroPhase.STUDY) R.string.study_session else R.string.short_break),
-                            style = MaterialTheme.typography.bodySmall, color = c.textMuted,
-                        )
-                    }
-                }
-                Spacer(Modifier.height(16.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = vm::resetTimer) { Icon(Icons.Outlined.Refresh, stringResource(R.string.reset), tint = c.textMuted) }
-                    PrimaryButton(
-                        stringResource(if (timer.running) R.string.pause else R.string.start),
-                        onClick = { if (timer.running) vm.pauseTimer() else vm.startTimer() },
-                        icon = if (timer.running) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                    )
-                    IconButton(onClick = vm::skipTimer) { Icon(Icons.Outlined.SkipNext, stringResource(R.string.skip), tint = c.textMuted) }
-                }
-                Text(
-                    stringResource(R.string.sessions_done, timer.sessionsDone),
-                    style = MaterialTheme.typography.bodySmall, color = c.textMuted, modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-        }
-
         // Distracting apps
         SectionLabel(stringResource(R.string.distracting_apps))
         SbCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
@@ -205,6 +175,36 @@ fun FocusGuardScreen(navigator: Navigator, vm: FocusGuardViewModel = hiltViewMod
             }
             CardDivider()
             SettingsRow(stringResource(R.string.add_apps), icon = Icons.Outlined.Add, onClick = { vm.loadInstalled(); picking = true }, trailing = {})
+        }
+
+        // Pomodoro
+        SectionLabel(stringResource(R.string.pomodoro))
+        SbCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                RingProgress(timer.progress, size = 200.dp, track = c.divider) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(Dates.countdown(timer.remainingMs), style = MaterialTheme.typography.headlineLarge, color = c.text)
+                        Text(
+                            stringResource(if (timer.phase == PomodoroPhase.STUDY) R.string.study_session else R.string.short_break),
+                            style = MaterialTheme.typography.bodySmall, color = c.textMuted,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = vm::resetTimer) { Icon(Icons.Outlined.Refresh, stringResource(R.string.reset), tint = c.textMuted) }
+                    PrimaryButton(
+                        stringResource(if (timer.running) R.string.pause else R.string.start),
+                        onClick = { if (timer.running) vm.pauseTimer() else vm.startTimer() },
+                        icon = if (timer.running) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                    )
+                    IconButton(onClick = vm::skipTimer) { Icon(Icons.Outlined.SkipNext, stringResource(R.string.skip), tint = c.textMuted) }
+                }
+                Text(
+                    stringResource(R.string.sessions_done, timer.sessionsDone),
+                    style = MaterialTheme.typography.bodySmall, color = c.textMuted, modifier = Modifier.padding(top = 8.dp),
+                )
+            }
         }
 
         // Breaks
