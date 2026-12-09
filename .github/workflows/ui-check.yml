@@ -9,7 +9,7 @@ permissions:
 jobs:
   ui:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -31,9 +31,11 @@ jobs:
           disable-animations: true
           script: |
             adb install -r app/build/outputs/apk/debug/app-debug.apk
-            mkdir -p shots && python3 scripts/ui_walk.py shots || true
+            mkdir -p shots && python3 scripts/ui_walk.py || true
             adb logcat -d > shots/logcat.txt || true
-            echo "===== CRASHES =====" ; grep -A30 "FATAL EXCEPTION" shots/logcat.txt | head -200 || true
+            python3 scripts/focus_check.py || true
+            adb logcat -d > shots/logcat-focus.txt || true
+            echo "===== CRASHES =====" ; grep -A30 "FATAL EXCEPTION" shots/logcat*.txt | head -200 || true
             echo "===== APP LOG =====" ; grep -iE "studybuddy|System.err" shots/logcat.txt | tail -80 || true
       - name: Publish screenshots
         if: always()

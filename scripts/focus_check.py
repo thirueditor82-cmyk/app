@@ -1,0 +1,50 @@
+"""End-to-end Focus Guard check on an emulator (CI only): grant permissions, turn Focus Guard on,
+limit the Clock app to 5 minutes, use Clock, and check that the lock screen covers it."""
+import re, subprocess, sys, time
+sys.path.insert(0, "scripts")
+import ui_lib as u
+
+PKG = "com.studybuddy.app"
+CLOCK = "com.google.android.deskclock"
+
+u.adb("shell", "appops", "set", PKG, "GET_USAGE_STATS", "allow")
+u.adb("shell", "appops", "set", PKG, "SYSTEM_ALERT_WINDOW", "allow")
+u.adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
+u.adb("logcat", "-c")
+u.adb("shell", "am", "force-stop", PKG)
+u.adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
+time.sleep(5)
+u.tap("Chat history"); u.tap("Focus Guard", index=-1); u.shot("fg-open")
+u.tap("Turn on to limit distracting apps"); time.sleep(3); u.shot("fg-switched-on")
+print(u.adb("shell", "dumpsys", "activity", "services", PKG)[:1500])
+
+u.tap_scrolling("Add apps"); time.sleep(3); u.shot("fg-picker")
+if u.tap_class("android.widget.EditText"):
+    u.adb("shell", "input", "text", "Clock"); time.sleep(2)
+u.tap("Clock", index=-1); time.sleep(2); u.shot("fg-added")
+u.tap_scrolling("Clock"); time.sleep(2); u.shot("fg-limit-dialog")
+for n in u.nodes():
+    if n.get("class") == "android.widget.SeekBar":
+        a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))
+        y = (b + d) // 2
+        x = a + int((c - a) * 0.234)
+        u.adb("shell", "input", "swipe", str(x), str(y), str(a - 40), str(y), "600")
+        break
+time.sleep(1); u.shot("fg-limit-5m")
+u.tap("Save"); time.sleep(2); u.shot("fg-saved")
+
+# Use the Clock app past its 5-minute limit.
+u.adb("shell", "monkey", "-p", CLOCK, "-c", "android.intent.category.LAUNCHER", "1")
+for minute in range(1, 8):
+    time.sleep(60)
+    u.shot(f"clock-minute-{minute}")
+    t = " ".join(u.texts())
+    if "Great job noticing" in t or "limit" in t.lower() and "Study Buddy" in t:
+        print(f"LOCK SCREEN SHOWN after ~{minute} min")
+        break
+else:
+    print("!!! LOCK SCREEN NEVER SHOWN")
+print(u.adb("shell", "dumpsys", "activity", "services", PKG)[:1500])
+log = u.adb("logcat", "-d", "-s", "FocusGuard:*", "AndroidRuntime:E")
+print("===== FocusGuard log (last 60 lines) =====")
+print("\n".join(log.splitlines()[-60:]))

@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.PowerManager
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
@@ -65,6 +66,7 @@ class FocusGuardService : LifecycleService() {
     private var lastNotificationText = ""
 
     companion object {
+        private const val TAG = "FocusGuard"
         private const val TICK_MS = 3_000L
         private const val USAGE_REFRESH_MS = 20_000L
         private const val SCREEN_OFF_RESET_MS = 2 * 60_000L
@@ -94,7 +96,7 @@ class FocusGuardService : LifecycleService() {
         if (loop?.isActive != true) {
             loop = lifecycleScope.launch {
                 while (isActive) {
-                    runCatching { tick() }
+                    runCatching { tick() }.onFailure { Log.e(TAG, "Focus Guard check failed", it) }
                     delay(TICK_MS)
                 }
             }
@@ -180,7 +182,12 @@ class FocusGuardService : LifecycleService() {
             unlockedUntil = unlockedUntil,
             exemptPkgs = usage.exemptPackages,
         )
-        when (val decision = FocusRules.evaluate(inputs)) {
+        val decision = FocusRules.evaluate(inputs)
+        // Local debug log only (never uploaded): helps diagnose Focus Guard on a test device.
+        if (com.studybuddy.app.BuildConfig.DEBUG) {
+            Log.d(TAG, "fg=$fg used=${(used[fg ?: ""] ?: 0L) / 1000}s limits=$limits decision=$decision")
+        }
+        when (decision) {
             FocusDecision.None -> if (overlay.isShowing) overlay.hide()
             FocusDecision.StartBreak -> {
                 val end = now + focus.breakLengthMinutes * 60_000L
