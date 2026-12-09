@@ -130,7 +130,6 @@
     <string name="make_flashcards_from_this">Make flashcards from this</string>
     <string name="subject_or_chapter">Subject or chapter</string>
     <string name="exam_in">My exam is in</string>
-    <string name="days_n">%1$d days</string>
     <string name="topics_and_tips">Important topics &amp; tips</string>
     <string name="practice_test">Practice test</string>
     <string name="mode_brainstorm">Brainstorm</string>
@@ -345,4 +344,8 @@
     </string-array>
     <string name="focus_needs_perm_sub">Needs permission: tap Allow below</string>
     <string name="keep_running_title">Keep Focus Guard running (battery)</string>
+    <plurals name="days_n">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
 </resources>

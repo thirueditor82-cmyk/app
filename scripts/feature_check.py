@@ -50,6 +50,7 @@ if open_screen("Study Tools"):
     type_into_first_field("Maths")
     tap("Add exam", required=False); time.sleep(1)
     tap_scrolling("Make my timetable"); time.sleep(3); shot("planner-made")
+    print("TIMETABLE VISIBLE" if find("Your timetable") or find("YOUR TIMETABLE") else "!!! TIMETABLE NOT VISIBLE")
 
 # Pomodoro on the Focus Guard screen
 if open_screen("Focus Guard"):
@@ -88,6 +89,7 @@ if open_screen("Reports"):
 
 # Delete all data (needs the PIN set above) → app should return to onboarding
 if open_screen("Settings"):
+    tap_scrolling("Privacy & data"); time.sleep(1)
     tap_scrolling("Delete all my data"); time.sleep(1); shot("delete-confirm")
     tap("Delete", index=-1, required=False); time.sleep(1)
     for d in "1234":

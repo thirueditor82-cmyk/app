@@ -57,11 +57,14 @@ def tap_class(cls):
 
 
 def tap_scrolling(text, swipes=6):
-    for _ in range(swipes):
+    """Finds [text] by scrolling down, then back up."""
+    w, h = screen_size()
+    for i in range(swipes * 2):
         if tap(text, required=False, tries=2):
             return True
-        w, h = screen_size()
-        adb("shell", "input", "swipe", str(w // 2), str(h * 3 // 4), str(w // 2), str(h // 4), "400")
+        down = i < swipes
+        y1, y2 = (h * 3 // 4, h // 4) if down else (h // 4, h * 3 // 4)
+        adb("shell", "input", "swipe", str(w // 2), str(y1), str(w // 2), str(y2), "400")
         time.sleep(1)
     shot("missing-" + text.replace(" ", "_"))
     return False

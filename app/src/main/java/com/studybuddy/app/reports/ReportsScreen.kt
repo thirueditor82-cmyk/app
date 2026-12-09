@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -70,7 +71,7 @@ private fun ReportBody(s: ReportState, navigator: Navigator) {
             StatCard(stringResource(R.string.best_day), s.bestDay ?: "—", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatCard(stringResource(R.string.streak), stringResource(R.string.days_n, s.streak), Modifier.weight(1f))
+            StatCard(stringResource(R.string.streak), pluralStringResource(R.plurals.days_n, s.streak, s.streak), Modifier.weight(1f))
             StatCard(
                 stringResource(R.string.most_used_app),
                 s.apps.firstOrNull()?.takeIf { it.minutes > 0 }?.label ?: "—", Modifier.weight(1f),

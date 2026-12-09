@@ -162,4 +162,184 @@
     </string-array>
     <string name="focus_needs_perm_sub">அனுமதி தேவை: கீழே அனுமதி என்பதைத் தட்டவும்</string>
     <string name="keep_running_title">Focus Guard இயங்கிக்கொண்டே இருக்கட்டும் (பேட்டரி)</string>
+    <plurals name="days_n">
+        <item quantity="one">%1$d நாள்</item>
+        <item quantity="other">%1$d நாட்கள்</item>
+    </plurals>
+    <string name="add_file">கோப்பைச் சேர்</string>
+    <string name="scan">கேமராவால் ஸ்கேன் செய்</string>
+    <string name="voice">பேசு</string>
+    <string name="voice_prompt">Buddy-யிடம் கேளுங்கள்…</string>
+    <string name="voice_unavailable">இந்த போனில் குரல் உள்ளீடு இல்லை</string>
+    <string name="file_not_supported">ஒரு புகைப்படம் அல்லது PDF-ஐத் தேர்ந்தெடுக்கவும் (15 MB வரை)</string>
+    <string name="default_photo_prompt">இந்தப் புகைப்படத்தில் உள்ளதைப் புரிந்துகொள்ள உதவுங்கள்.</string>
+    <string name="default_pdf_prompt">இந்த ஆவணத்தைப் புரிந்துகொள்ள உதவுங்கள்.</string>
+    <string name="error_not_configured">Buddy இன்னும் இணைக்கப்படவில்லை. உங்கள் Firebase திட்டத்தின் google-services.json-ஐ (Firebase AI Logic இயக்கி) சேர்த்து, ஆப்பை மீண்டும் உருவாக்குங்கள்.</string>
+    <string name="error_blocked">இதற்கு Buddy-யால் உதவ முடியாது. வேறு கேள்வியைக் கேட்டுப் பார்ப்போம்!</string>
+    <string name="camera_hint">கேள்வியையோ பக்கத்தையோ திரைக்குள் வையுங்கள்</string>
+    <string name="camera_error">கேமரா தொடங்கவில்லை. மீண்டும் முயலுங்கள்.</string>
+    <string name="camera_permission_needed">கேள்விகளையும் குறிப்புகளையும் ஸ்கேன் செய்ய Study Buddy-க்கு கேமரா தேவை.</string>
+    <string name="allow_camera">கேமராவை அனுமதி</string>
+    <string name="type_problem">உங்கள் கேள்வியைத் தட்டச்சு செய்யுங்கள்</string>
+    <string name="take_photo">புகைப்படம் எடு</string>
+    <string name="from_gallery">கேலரி</string>
+    <string name="remove_photo">புகைப்படத்தை நீக்கு</string>
+    <string name="full_solution">முழுத் தீர்வு</string>
+    <string name="hints_only">குறிப்புகள் மட்டும்</string>
+    <string name="solve_it">தீர்</string>
+    <string name="give_hint">ஒரு குறிப்பு கொடு</string>
+    <string name="another_hint">இன்னொரு குறிப்பு</string>
+    <string name="show_solution">தீர்வைக் காட்டு</string>
+    <string name="paste_text">உங்கள் உரை அல்லது குறிப்புகளை ஒட்டுங்கள்</string>
+    <string name="pick_pdf">PDF தேர்ந்தெடு</string>
+    <string name="scan_page">பக்கத்தை ஸ்கேன் செய்</string>
+    <string name="summarise">சுருக்கு</string>
+    <string name="make_flashcards_from_this">இதிலிருந்து ஃபிளாஷ்கார்டுகள் உருவாக்கு</string>
+    <string name="subject_or_chapter">பாடம் அல்லது அத்தியாயம்</string>
+    <string name="exam_in">என் தேர்வு</string>
+    <string name="topics_and_tips">முக்கியத் தலைப்புகள் &amp; குறிப்புகள்</string>
+    <string name="practice_test">பயிற்சித் தேர்வு</string>
+    <string name="mode_brainstorm">யோசனைகள்</string>
+    <string name="mode_outline">வரைவு அமைப்பு</string>
+    <string name="mode_grammar">இலக்கணம் திருத்து</string>
+    <string name="mode_clarity">தெளிவாக்கு</string>
+    <string name="hint_brainstorm">நீங்கள் எதைப் பற்றி எழுதுகிறீர்கள்?</string>
+    <string name="hint_outline">உங்கள் தலைப்பு அல்லது பணி</string>
+    <string name="hint_grammar">சரிபார்க்க உரையை ஒட்டுங்கள்</string>
+    <string name="hint_clarity">மேம்படுத்த உரையை ஒட்டுங்கள்</string>
+    <string name="help_me_write">உதவு</string>
+    <string name="ask_buddy_more">Buddy-யிடம் மேலும் கேள்</string>
+    <string name="quiz_topic">வினாடி வினா தலைப்பு</string>
+    <string name="difficulty">கடினம்</string>
+    <string name="easy">எளிது</string>
+    <string name="medium">நடுத்தரம்</string>
+    <string name="hard">கடினம்</string>
+    <string name="questions_count">கேள்விகளின் எண்ணிக்கை</string>
+    <string name="start_quiz">வினாடி வினா தொடங்கு</string>
+    <string name="making_quiz">Buddy உங்கள் வினாடி வினாவை எழுதுகிறது…</string>
+    <string name="quiz_failed">இதில் Buddy-யால் வினாடி வினா உருவாக்க முடியவில்லை. வேறு அல்லது தெளிவான தலைப்பை முயலுங்கள்.</string>
+    <string name="question_x_of_y">கேள்வி %1$d / %2$d</string>
+    <string name="check_answer">பதிலைச் சரிபார்</string>
+    <string name="correct">சரி! 🎉</string>
+    <string name="not_quite">சரியாக இல்லை, காரணம் இதோ</string>
+    <string name="next_question">அடுத்த கேள்வி</string>
+    <string name="see_score">என் மதிப்பெண்ணைப் பார்</string>
+    <string name="score_great">அருமை! உங்களுக்கு இது நன்றாகத் தெரியும்.</string>
+    <string name="score_good">நல்ல வேலை! இன்னும் கொஞ்சம் பயிற்சி போதும்.</string>
+    <string name="score_keep_going">நல்ல முயற்சி! ஒவ்வொரு தவறும் கற்றலுக்கான ஒரு படி.</string>
+    <string name="try_again">மீண்டும் முயல்</string>
+    <string name="new_quiz">புதிய வினாடி வினா</string>
+    <string name="from_topic">தலைப்பிலிருந்து</string>
+    <string name="from_notes">என் குறிப்புகளிலிருந்து</string>
+    <string name="paste_notes">உங்கள் குறிப்புகளை ஒட்டுங்கள்</string>
+    <string name="flashcard_topic">தலைப்பு</string>
+    <string name="make_flashcards">ஃபிளாஷ்கார்டுகள் உருவாக்கு</string>
+    <string name="my_decks">என் அட்டைத் தொகுப்புகள்</string>
+    <string name="deck_progress">%2$d-ல் %1$d தெரியும்</string>
+    <string name="my_notes">என் குறிப்புகள்</string>
+    <string name="flashcards_failed">இதிலிருந்து Buddy-யால் அட்டைகள் உருவாக்க முடியவில்லை. இன்னும் சில விவரங்களைச் சேர்த்துப் பாருங்கள்.</string>
+    <string name="round_done">சுற்று முடிந்தது!</string>
+    <string name="round_summary">இந்தச் சுற்றில் %2$d அட்டைகளில் %1$d உங்களுக்குத் தெரிந்தது.</string>
+    <string name="study_learning_again">கற்றுக்கொண்டிருப்பவற்றை மீண்டும் படி</string>
+    <string name="reset_deck">தொகுப்பை மீண்டும் தொடங்கு</string>
+    <string name="card_x_of_y">அட்டை %1$d / %2$d</string>
+    <string name="your_exams">உங்கள் தேர்வுகள்</string>
+    <string name="subject">பாடம்</string>
+    <string name="add_exam">தேர்வைச் சேர்</string>
+    <string name="free_time_per_day">தினசரி ஓய்வு நேரம்</string>
+    <string name="make_timetable">என் கால அட்டவணையை உருவாக்கு</string>
+    <string name="daily_reminder">தினசரி படிப்பு நினைவூட்டல்</string>
+    <string name="reminder_at">%1$s மணிக்கு</string>
+    <string name="your_timetable">உங்கள் கால அட்டவணை</string>
+    <string name="task_final_revision">இறுதித் திருப்புதல்: முக்கியக் கருத்துகள், சுருக்கக் குறிப்புகள். நன்றாகத் தூங்குங்கள்!</string>
+    <string name="task_practice_test">பயிற்சித் தேர்வு, பின் தவறுகளைப் பாருங்கள்</string>
+    <string name="task_practice_questions">ஒவ்வொரு தலைப்பிலும் பயிற்சிக் கேள்விகள்</string>
+    <string name="task_learn_new">புதிய தலைப்புகளைக் கற்று சிறு குறிப்புகள் எழுதுங்கள்</string>
+    <string name="reminder_generic">இன்று 15 நிமிடம் கூட மாற்றம் தரும். தொடங்க Study Buddy-ஐத் திறங்கள்!</string>
+    <string name="reminder_plan">இன்றைய திட்டம்: %1$s</string>
+    <string name="channel_reminders">படிப்பு நினைவூட்டல்கள்</string>
+    <string name="channel_pomodoro">பொமோடோரோ டைமர்</string>
+    <string name="channel_focus">Focus Guard</string>
+    <string name="focus_on_sub">கவனம் சிதறவைக்கும் ஆப்கள், இடைவேளைகளைக் கவனிக்கிறது</string>
+    <string name="focus_off_sub">கவனம் சிதறவைக்கும் ஆப்களைக் கட்டுப்படுத்த இயக்குங்கள்</string>
+    <string name="study_session">படிப்பு அமர்வு</string>
+    <string name="short_break">சிறு இடைவேளை</string>
+    <string name="sessions_done">இன்று %1$d அமர்வுகள் முடிந்தன</string>
+    <string name="no_apps_yet">இன்னும் ஆப்கள் இல்லை. உங்கள் கவனத்தை அதிகம் சிதறவைக்கும் ஆப்களைச் சேருங்கள்.</string>
+    <string name="break_reminder_sub">%1$d நிமிடம் போன் பயன்பாட்டுக்குப் பின் %2$d நிமிடம் ஓய்வு</string>
+    <string name="every">ஒவ்வொரு</string>
+    <string name="break_length">இடைவேளை நேரம்</string>
+    <string name="study_time_lock">படிப்பு நேரத்தில் கவனம் சிதறவைக்கும் ஆப்களைப் பூட்டு</string>
+    <string name="study_time_sub">இந்த நேரத்தில் கவனம் சிதறவைக்கும் ஆப்கள் மூடியே இருக்கும்</string>
+    <string name="starts">தொடக்கம்</string>
+    <string name="ends">முடிவு</string>
+    <string name="how_focus_guard_works">Focus Guard எப்படி வேலை செய்கிறது &amp; தனியுரிமை</string>
+    <string name="daily_limit_x">தினசரி வரம்பு: %1$s</string>
+    <string name="remove_app">பட்டியலிலிருந்து நீக்கு</string>
+    <string name="pick_distracting_app">கவனம் சிதறவைக்கும் ஆப்பைத் தேர்ந்தெடு</string>
+    <string name="search_apps">ஆப்களைத் தேடு</string>
+    <string name="choose_pin">4 இலக்க பெற்றோர் PIN-ஐத் தேர்ந்தெடுங்கள்</string>
+    <string name="confirm_pin">PIN-ஐ மீண்டும் உள்ளிடுங்கள்</string>
+    <string name="pins_dont_match">PIN-கள் பொருந்தவில்லை. மீண்டும் முயலுங்கள்.</string>
+    <string name="lock_msg_study_time">படிப்பு நேரம் %1$s வரை, அதனால் %2$s இப்போது ஓய்வில் உள்ளது. ஏதாவது சுவாரஸ்யமாகக் கற்போம்!</string>
+    <string name="focus_notification_title">Focus Guard இயங்குகிறது</string>
+    <string name="focus_notification_text">நீங்கள் கவனம் செலுத்த உதவுகிறது</string>
+    <string name="focus_notification_break">இடைவேளை நேரம். கண்களுக்கு ஓய்வு கொடுங்கள் 🌿</string>
+    <string name="focus_notification_left">இன்று போன் நேரம் %1$s மீதம்</string>
+    <string name="focus_notification_apps">%1$d கவனம் சிதறவைக்கும் ஆப்களைக் கவனிக்கிறது</string>
+    <string name="pomodoro_study_done_title">படிப்பு அமர்வு முடிந்தது! 🎉</string>
+    <string name="pomodoro_study_done_text">அருமையான கவனம். 5 நிமிட இடைவேளை எடுங்கள்: உடலை நீட்டி, தண்ணீர் குடியுங்கள்.</string>
+    <string name="pomodoro_break_done_title">இடைவேளை முடிந்தது</string>
+    <string name="pomodoro_break_done_text">இன்னொரு கவனமான அமர்வுக்குத் தயாரா?</string>
+    <string name="info_what_title">Focus Guard என்ன செய்கிறது</string>
+    <string name="info_what_body">போன் நேரத்தை ஆரோக்கியமாக வைத்திருக்க Focus Guard உங்களுக்கு (அல்லது பெற்றோருக்கு) உதவுகிறது. கவனம் சிதறவைக்கும் ஆப்களையும் ஒவ்வொன்றுக்கும் தினசரி வரம்பையும் நீங்கள் தேர்ந்தெடுக்கிறீர்கள். வரம்பு முடிந்ததும், படிப்பு நேரத்திலும், அல்லது நீண்ட தொடர் பயன்பாட்டுக்குப் பின்னும், அந்த ஆப்பின் மேல் அமைதியான இடைவேளைத் திரை தோன்றும்.</string>
+    <string name="info_usage_title">பயன்பாட்டு அணுகல் (PACKAGE_USAGE_STATS)</string>
+    <string name="info_usage_body">இன்று ஒவ்வொரு ஆப்பிலும் எத்தனை நிமிடம் செலவிடுகிறீர்கள், இப்போது எந்த ஆப் திறந்துள்ளது என்பதை அளக்க மட்டுமே. இதனால் வரம்புகளும் இடைவேளைகளும் வேலை செய்கின்றன, வாராந்திர அறிக்கை திரை நேரத்தைக் காட்டுகிறது.</string>
+    <string name="info_overlay_title">பிற ஆப்களின் மேல் காட்டு (SYSTEM_ALERT_WINDOW)</string>
+    <string name="info_overlay_body">நேரம் முடிந்ததும் கவனம் சிதறவைக்கும் ஆப்பின் மேல் Focus Guard இடைவேளைத் திரையைக் காட்ட மட்டுமே. உங்கள் திரையில் உள்ளதை இது ஒருபோதும் படிப்பதில்லை.</string>
+    <string name="info_service_title">எப்போதும் இயங்கும் கண்காணிப்பு (முன்புலச் சேவை)</string>
+    <string name="info_service_body">Focus Guard இயங்கும்போது, அது இயங்குவதை ஒரு சிறிய அறிவிப்பு காட்டும். சில விநாடிகளுக்கு ஒருமுறை முன்னால் உள்ள ஆப்பைச் சரிபார்க்கிறது. Focus Guard-ஐ அணைத்தால் முழுமையாக நின்றுவிடும்.</string>
+    <string name="info_boot_title">மறுதொடக்கத்துக்குப் பின் மீண்டும் தொடங்கும்</string>
+    <string name="info_boot_body">Focus Guard இயங்கிக்கொண்டிருந்தால், போன் மறுதொடக்கம் ஆனதும் அது மீண்டும் தொடங்கும். இதனால் வரம்புகள் தொடர்ந்து வேலை செய்யும்.</string>
+    <string name="info_privacy_title">உங்கள் தரவு உங்கள் போனிலேயே இருக்கும்</string>
+    <string name="info_privacy_body">ஆப் பயன்பாடு, வரம்புகள், உரையாடல்கள், ஃபிளாஷ்கார்டுகள், திட்டங்கள் இந்த போனில் மட்டுமே சேமிக்கப்படும். பயன்பாட்டுத் தரவு ஒருபோதும் பதிவேற்றப்படுவதோ பகிரப்படுவதோ இல்லை. பதில் பெற, Buddy-யிடம் நீங்கள் கேட்கும் கேள்விகள் மட்டும் Google-இன் Gemini AI-க்கு அனுப்பப்படும்.</string>
+    <string name="info_control_title">கட்டுப்பாடு உங்களிடம்</string>
+    <string name="info_control_body">எப்போது வேண்டுமானாலும் வரம்புகளை மாற்றலாம், Focus Guard-ஐ நிறுத்தலாம், அல்லது Android அமைப்புகளில் அனுமதிகளை நீக்கலாம். பெற்றோர் 4 இலக்க PIN அமைத்தால், அவர்கள் இல்லாமல் வரம்புகளை மாற்ற முடியாது.</string>
+    <string name="report_needs_usage">இங்கே திரை நேரத்தைப் பார்க்க Focus Guard-இல் பயன்பாட்டு அணுகலை அனுமதியுங்கள்.</string>
+    <string name="time_per_app">ஒவ்வொரு கவனம் சிதறவைக்கும் ஆப்பின் நேரம் (7 நாட்கள்)</string>
+    <string name="report_privacy">இவை அனைத்தும் உங்கள் போனிலேயே கணக்கிடப்படும், ஒருபோதும் பதிவேற்றப்படாது.</string>
+    <string name="pin_explainer">Focus Guard-ஐ அணைக்க, வரம்புகளைத் தளர்த்த, அல்லது ஒரு ஆப்பை முன்கூட்டியே திறக்க பெற்றோர் PIN தேவை.</string>
+    <string name="change_pin">PIN-ஐ மாற்று</string>
+    <string name="remove_pin">PIN-ஐ நீக்கு</string>
+    <string name="privacy_body">உங்கள் உரையாடல்கள், ஃபிளாஷ்கார்டுகள், வினாடி வினாக்கள், திட்டங்கள், போன் பயன்பாட்டுத் தரவு இந்த போனில் மட்டுமே சேமிக்கப்படும். பயன்பாட்டுத் தரவு ஒருபோதும் பதிவேற்றப்படாது. Buddy-யிடம் ஏதாவது கேட்கும்போது, உங்கள் செய்தி (இணைத்த புகைப்படம் அல்லது PDF உட்பட) பதிலை உருவாக்க Firebase வழியாக Google-இன் Gemini AI-க்கு அனுப்பப்படும்.</string>
+    <string name="delete_all_confirm">இது இந்த போனிலிருந்து எல்லா உரையாடல்கள், ஃபிளாஷ்கார்டுகள், வினாடி வினாக்கள், திட்டங்கள், வரம்புகள், அமைப்புகளை அழிக்கும். இதைத் திரும்பப் பெற முடியாது.</string>
+    <string name="about_body">Study Buddy %1$s\nஒரு நட்பான AI படிப்புத் தோழன். பதில்களை AI உருவாக்குகிறது, சில நேரம் தவறாக இருக்கலாம், எனவே முக்கிய விவரங்களைச் சரிபாருங்கள்.</string>
+    <string-array name="tips_memory">
+        <item>கற்றுக்கொடுத்துப் பாருங்கள்: நண்பருக்குச் சொல்வதுபோல சத்தமாக விளக்குங்கள். எங்கே தடுமாறுகிறீர்களோ அதைத் திருப்புங்கள்.</item>
+        <item>இடைவெளி விட்டுத் திருப்புங்கள்: 1 நாள், 3 நாள், பின் ஒரு வாரம் கழித்து. ஃபிளாஷ்கார்டுகள் இதை எளிதாக்கும்.</item>
+        <item>நினைவுக் குறிப்புகள் உருவாக்குங்கள்: பட்டியலை வேடிக்கையான வாக்கியமாகவோ சுருக்கச் சொல்லாகவோ மாற்றுங்கள்.</item>
+        <item>வரைந்து பாருங்கள்: சிறு வரைபடம் அல்லது மன வரைபடம் சொற்களை விட நன்றாக நினைவில் நிற்கும்.</item>
+        <item>மீண்டும் படிப்பதற்குப் பதில் உங்களையே சோதியுங்கள். நினைவுகூர்வதே நினைவாற்றலை வளர்க்கும்.</item>
+    </string-array>
+    <string-array name="tips_focus">
+        <item>பொமோடோரோ முறையை முயலுங்கள்: 25 நிமிடம் கவனம், பின் 5 நிமிட இடைவேளை.</item>
+        <item>போனை வேறு அறையில் வையுங்கள், அல்லது Focus Guard-ஐ இயக்குங்கள்.</item>
+        <item>ஒவ்வொரு அமர்வையும் ஒரு சிறிய, தெளிவான இலக்கை எழுதித் தொடங்குங்கள்.</item>
+        <item>மேசையில் தேவையானதை மட்டும் வையுங்கள்.</item>
+        <item>புத்துணர்ச்சியோடு இருக்க ஓரிரு மணிநேரத்துக்கு ஒருமுறை பாடத்தை மாற்றுங்கள்.</item>
+    </string-array>
+    <string-array name="tips_procrastination">
+        <item>2 நிமிட விதி: 2 நிமிடம் மட்டுமே ஆகும் ஒன்றில் தொடங்குங்கள்.</item>
+        <item>பெரிய வேலையைச் சிறு படிகளாகப் பிரித்து ஒவ்வொன்றாகக் குறியுங்கள்.</item>
+        <item>என்ன படிப்பது என்பதோடு, எப்போது, எங்கே படிப்பது என்றும் திட்டமிடுங்கள்.</item>
+        <item>கவனமான அமர்வுக்குப் பின் உங்களுக்கு நீங்களே பரிசு கொடுங்கள்.</item>
+        <item>உங்களிடம் அன்பாக இருங்கள். தொடங்காமல் இருப்பதை விட தாமதமாகத் தொடங்குவது மேல்.</item>
+    </string-array>
+    <string-array name="tips_stress">
+        <item>4 எண்ணி மூச்சை இழுங்கள், 4 வரை நிறுத்துங்கள், 6 வரை விடுங்கள். 5 முறை செய்யுங்கள்.</item>
+        <item>தேர்வுக்கு முன் நன்றாகத் தூங்குங்கள். ஓய்வெடுத்த மூளை அதிகம் நினைவில் வைக்கும்.</item>
+        <item>தயாராக உணர, தேர்வு போன்ற சூழலில் பயிற்சித் தேர்வு எழுதுங்கள்.</item>
+        <item>உடலை அசையுங்கள்: சிறு நடை மனதை அமைதிப்படுத்தும்.</item>
+        <item>மிகவும் சுமையாக உணர்ந்தால் நம்பிக்கையானவரிடம் பேசுங்கள். நீங்கள் தனியாக இல்லை.</item>
+    </string-array>
 </resources>

@@ -48,11 +48,16 @@ import javax.inject.Inject
 
 /** Same calm layout for every tool: back arrow + Lora title, then scrollable content. */
 @Composable
-fun ToolScaffold(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun ToolScaffold(
+    title: String,
+    onBack: () -> Unit,
+    scroll: androidx.compose.foundation.ScrollState = rememberScrollState(),
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         SbTopBar(title, onBack)
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            Modifier.fillMaxSize().verticalScroll(scroll)
                 .padding(horizontal = Sb.ScreenPadding).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = content,

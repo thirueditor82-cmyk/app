@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -43,7 +44,7 @@ fun ExamPrepScreen(navigator: Navigator, vm: AiToolViewModel = hiltViewModel()) 
         Text(stringResource(R.string.exam_in), style = MaterialTheme.typography.titleSmall, color = SbTheme.colors.text)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(1, 3, 7, 14, 30).forEach { d ->
-                PillChip(stringResource(R.string.days_n, d), { days = d }, selected = days == d)
+                PillChip(pluralStringResource(R.plurals.days_n, d, d), { days = d }, selected = days == d)
             }
         }
         PrimaryButton(

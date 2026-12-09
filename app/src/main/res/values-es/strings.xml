@@ -162,4 +162,184 @@
     </string-array>
     <string name="focus_needs_perm_sub">Necesita permiso: toca Permitir abajo</string>
     <string name="keep_running_title">Mantener Focus Guard activo (batería)</string>
+    <plurals name="days_n">
+        <item quantity="one">%1$d día</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <string name="add_file">Añadir archivo</string>
+    <string name="scan">Escanear con la cámara</string>
+    <string name="voice">Hablar</string>
+    <string name="voice_prompt">Pregúntale a Buddy…</string>
+    <string name="voice_unavailable">La entrada de voz no está disponible en este teléfono</string>
+    <string name="file_not_supported">Elige una foto o un PDF (hasta 15 MB)</string>
+    <string name="default_photo_prompt">Ayúdame con lo que hay en esta foto, por favor.</string>
+    <string name="default_pdf_prompt">Ayúdame a entender este documento, por favor.</string>
+    <string name="error_not_configured">Buddy aún no está conectado. Añade el google-services.json de tu proyecto de Firebase (con Firebase AI Logic activado) y vuelve a compilar la app.</string>
+    <string name="error_blocked">Buddy no puede ayudar con eso. ¡Probemos con otra pregunta!</string>
+    <string name="camera_hint">Encaja el problema o la página dentro de la pantalla</string>
+    <string name="camera_error">La cámara no pudo iniciarse. Inténtalo de nuevo.</string>
+    <string name="camera_permission_needed">Study Buddy necesita la cámara para escanear problemas y apuntes.</string>
+    <string name="allow_camera">Permitir cámara</string>
+    <string name="type_problem">Escribe tu problema</string>
+    <string name="take_photo">Hacer foto</string>
+    <string name="from_gallery">Galería</string>
+    <string name="remove_photo">Quitar foto</string>
+    <string name="full_solution">Solución completa</string>
+    <string name="hints_only">Solo pistas</string>
+    <string name="solve_it">Resolver</string>
+    <string name="give_hint">Dame una pista</string>
+    <string name="another_hint">Otra pista</string>
+    <string name="show_solution">Ver solución</string>
+    <string name="paste_text">Pega tu texto o apuntes</string>
+    <string name="pick_pdf">Elegir PDF</string>
+    <string name="scan_page">Escanear página</string>
+    <string name="summarise">Resumir</string>
+    <string name="make_flashcards_from_this">Crear tarjetas con esto</string>
+    <string name="subject_or_chapter">Materia o tema</string>
+    <string name="exam_in">Mi examen es en</string>
+    <string name="topics_and_tips">Temas importantes y consejos</string>
+    <string name="practice_test">Examen de práctica</string>
+    <string name="mode_brainstorm">Lluvia de ideas</string>
+    <string name="mode_outline">Esquema</string>
+    <string name="mode_grammar">Corregir gramática</string>
+    <string name="mode_clarity">Mejorar claridad</string>
+    <string name="hint_brainstorm">¿Sobre qué estás escribiendo?</string>
+    <string name="hint_outline">Tu tema o tarea</string>
+    <string name="hint_grammar">Pega el texto a revisar</string>
+    <string name="hint_clarity">Pega el texto a mejorar</string>
+    <string name="help_me_write">Ayúdame</string>
+    <string name="ask_buddy_more">Pídele más a Buddy</string>
+    <string name="quiz_topic">Tema del cuestionario</string>
+    <string name="difficulty">Dificultad</string>
+    <string name="easy">Fácil</string>
+    <string name="medium">Media</string>
+    <string name="hard">Difícil</string>
+    <string name="questions_count">Número de preguntas</string>
+    <string name="start_quiz">Empezar cuestionario</string>
+    <string name="making_quiz">Buddy está escribiendo tu cuestionario…</string>
+    <string name="quiz_failed">Buddy no pudo crear un cuestionario sobre eso. Prueba con un tema distinto o más concreto.</string>
+    <string name="question_x_of_y">Pregunta %1$d de %2$d</string>
+    <string name="check_answer">Comprobar respuesta</string>
+    <string name="correct">¡Correcto! 🎉</string>
+    <string name="not_quite">No del todo, mira por qué</string>
+    <string name="next_question">Siguiente pregunta</string>
+    <string name="see_score">Ver mi puntuación</string>
+    <string name="score_great">¡Increíble! Lo dominas de verdad.</string>
+    <string name="score_good">¡Buen trabajo! Un poco más de práctica y lo tendrás.</string>
+    <string name="score_keep_going">¡Buen esfuerzo! Cada error es un paso para aprender.</string>
+    <string name="try_again">Intentar de nuevo</string>
+    <string name="new_quiz">Nuevo cuestionario</string>
+    <string name="from_topic">Desde un tema</string>
+    <string name="from_notes">Desde mis apuntes</string>
+    <string name="paste_notes">Pega tus apuntes</string>
+    <string name="flashcard_topic">Tema</string>
+    <string name="make_flashcards">Crear tarjetas</string>
+    <string name="my_decks">Mis mazos</string>
+    <string name="deck_progress">%1$d de %2$d sabidas</string>
+    <string name="my_notes">Mis apuntes</string>
+    <string name="flashcards_failed">Buddy no pudo crear tarjetas con eso. Prueba a añadir un poco más de detalle.</string>
+    <string name="round_done">¡Ronda completada!</string>
+    <string name="round_summary">Sabías %1$d de %2$d tarjetas en esta ronda.</string>
+    <string name="study_learning_again">Repasar las que estoy aprendiendo</string>
+    <string name="reset_deck">Empezar el mazo de nuevo</string>
+    <string name="card_x_of_y">Tarjeta %1$d de %2$d</string>
+    <string name="your_exams">Tus exámenes</string>
+    <string name="subject">Materia</string>
+    <string name="add_exam">Añadir examen</string>
+    <string name="free_time_per_day">Tiempo libre al día</string>
+    <string name="make_timetable">Crear mi horario</string>
+    <string name="daily_reminder">Recordatorio diario de estudio</string>
+    <string name="reminder_at">A las %1$s</string>
+    <string name="your_timetable">Tu horario</string>
+    <string name="task_final_revision">Repaso final: puntos clave y resúmenes. ¡Duerme bien!</string>
+    <string name="task_practice_test">Examen de práctica y luego repasa tus errores</string>
+    <string name="task_practice_questions">Preguntas de práctica de cada tema</string>
+    <string name="task_learn_new">Aprende temas nuevos y haz apuntes breves</string>
+    <string name="reminder_generic">Incluso 15 minutos hoy marcan la diferencia. ¡Abre Study Buddy para empezar!</string>
+    <string name="reminder_plan">Plan de hoy: %1$s</string>
+    <string name="channel_reminders">Recordatorios de estudio</string>
+    <string name="channel_pomodoro">Temporizador Pomodoro</string>
+    <string name="channel_focus">Focus Guard</string>
+    <string name="focus_on_sub">Vigilando apps que distraen y descansos</string>
+    <string name="focus_off_sub">Actívalo para limitar las apps que distraen</string>
+    <string name="study_session">sesión de estudio</string>
+    <string name="short_break">descanso corto</string>
+    <string name="sessions_done">%1$d sesiones hechas hoy</string>
+    <string name="no_apps_yet">Aún no hay apps. Añade las que más te distraen.</string>
+    <string name="break_reminder_sub">Tras %1$d min de uso del teléfono, descansa %2$d min</string>
+    <string name="every">Cada</string>
+    <string name="break_length">Duración del descanso</string>
+    <string name="study_time_lock">Bloquear apps que distraen en horario de estudio</string>
+    <string name="study_time_sub">Las apps que distraen quedan cerradas en este horario</string>
+    <string name="starts">Empieza</string>
+    <string name="ends">Termina</string>
+    <string name="how_focus_guard_works">Cómo funciona Focus Guard y privacidad</string>
+    <string name="daily_limit_x">Límite diario: %1$s</string>
+    <string name="remove_app">Quitar de la lista</string>
+    <string name="pick_distracting_app">Elige una app que distrae</string>
+    <string name="search_apps">Buscar apps</string>
+    <string name="choose_pin">Elige un PIN parental de 4 dígitos</string>
+    <string name="confirm_pin">Introduce el PIN otra vez</string>
+    <string name="pins_dont_match">Los PIN no coinciden. Inténtalo de nuevo.</string>
+    <string name="lock_msg_study_time">El horario de estudio dura hasta las %1$s, así que %2$s descansa por ahora. ¡Aprendamos algo genial!</string>
+    <string name="focus_notification_title">Focus Guard está activo</string>
+    <string name="focus_notification_text">Ayudándote a concentrarte</string>
+    <string name="focus_notification_break">Hora del descanso. Descansa la vista 🌿</string>
+    <string name="focus_notification_left">Te quedan %1$s de teléfono hoy</string>
+    <string name="focus_notification_apps">Vigilando %1$d apps que distraen</string>
+    <string name="pomodoro_study_done_title">¡Sesión de estudio terminada! 🎉</string>
+    <string name="pomodoro_study_done_text">Gran concentración. Tómate 5 minutos: estírate y bebe agua.</string>
+    <string name="pomodoro_break_done_title">Se acabó el descanso</string>
+    <string name="pomodoro_break_done_text">¿Listo para otra sesión concentrada?</string>
+    <string name="info_what_title">Qué hace Focus Guard</string>
+    <string name="info_what_body">Focus Guard te ayuda (a ti o a tus padres) a mantener un uso sano del teléfono. Eliges las apps que distraen y un límite diario para cada una. Al llegar al límite, durante tu horario de estudio o tras mucho uso seguido, aparece una pantalla de descanso tranquila sobre esa app.</string>
+    <string name="info_usage_title">Acceso al uso (PACKAGE_USAGE_STATS)</string>
+    <string name="info_usage_body">Solo se usa para medir cuántos minutos pasas hoy en cada app y qué app está abierta, para que funcionen los límites y descansos y tu informe semanal muestre el tiempo de pantalla.</string>
+    <string name="info_overlay_title">Mostrar sobre otras apps (SYSTEM_ALERT_WINDOW)</string>
+    <string name="info_overlay_body">Solo se usa para mostrar la pantalla de descanso de Focus Guard sobre una app que distrae cuando se acaba su tiempo. Nunca lee lo que hay en tu pantalla.</string>
+    <string name="info_service_title">Monitor siempre activo (servicio en primer plano)</string>
+    <string name="info_service_body">Mientras Focus Guard está activo, una pequeña notificación lo indica. Revisa la app en primer plano cada pocos segundos. Si desactivas Focus Guard, se detiene por completo.</string>
+    <string name="info_boot_title">Se reinicia tras reiniciar el teléfono</string>
+    <string name="info_boot_body">Si Focus Guard estaba activo, vuelve a empezar cuando el teléfono se reinicia para que los límites sigan funcionando.</string>
+    <string name="info_privacy_title">Tus datos se quedan en tu teléfono</string>
+    <string name="info_privacy_body">El uso de apps, los límites, chats, tarjetas y planes se guardan solo en este teléfono. Los datos de uso nunca se suben ni se comparten. Solo tus preguntas a Buddy se envían a la IA Gemini de Google para obtener una respuesta.</string>
+    <string name="info_control_title">Tú tienes el control</string>
+    <string name="info_control_body">Puedes cambiar los límites, pausar Focus Guard o quitar permisos en Ajustes de Android cuando quieras. Un padre o madre puede poner un PIN de 4 dígitos para que los límites no se cambien sin su permiso.</string>
+    <string name="report_needs_usage">Permite el acceso al uso en Focus Guard para ver aquí tu tiempo de pantalla.</string>
+    <string name="time_per_app">Tiempo por app que distrae (7 días)</string>
+    <string name="report_privacy">Todo esto se calcula en tu teléfono y nunca se sube.</string>
+    <string name="pin_explainer">El PIN parental se necesita para desactivar Focus Guard, suavizar límites o desbloquear una app antes de tiempo.</string>
+    <string name="change_pin">Cambiar PIN</string>
+    <string name="remove_pin">Quitar PIN</string>
+    <string name="privacy_body">Tus chats, tarjetas, cuestionarios, planes y datos de uso del teléfono se guardan solo en este teléfono. Los datos de uso nunca se suben. Cuando le preguntas algo a Buddy, tu mensaje (y cualquier foto o PDF adjunto) se envía a la IA Gemini de Google a través de Firebase para crear la respuesta.</string>
+    <string name="delete_all_confirm">Esto borra todos los chats, tarjetas, cuestionarios, planes, límites y ajustes de este teléfono. No se puede deshacer.</string>
+    <string name="about_body">Study Buddy %1$s\nUn compañero de estudio con IA. Las respuestas las crea la IA y a veces pueden fallar, así que comprueba los datos importantes.</string>
+    <string-array name="tips_memory">
+        <item>Enséñalo: explica la idea en voz alta como a un amigo. Los huecos muestran qué repasar.</item>
+        <item>Usa la repetición espaciada: repasa tras 1 día, 3 días y luego una semana. Las tarjetas lo facilitan.</item>
+        <item>Crea reglas mnemotécnicas: convierte una lista en una frase divertida o unas siglas.</item>
+        <item>Dibújalo: un diagrama o mapa mental rápido se recuerda mejor que las palabras.</item>
+        <item>Ponte a prueba en vez de releer. Recordar es lo que construye la memoria.</item>
+    </string-array>
+    <string-array name="tips_focus">
+        <item>Prueba el método Pomodoro: 25 minutos de concentración y 5 de descanso.</item>
+        <item>Deja el teléfono en otra habitación o activa Focus Guard.</item>
+        <item>Empieza cada sesión escribiendo un objetivo pequeño y claro.</item>
+        <item>Ten en la mesa solo lo que necesitas.</item>
+        <item>Cambia de materia cada una o dos horas para mantenerte fresco.</item>
+    </string-array>
+    <string-array name="tips_procrastination">
+        <item>Usa la regla de los 2 minutos: empieza con algo que lleve solo 2 minutos.</item>
+        <item>Divide las tareas grandes en pasos pequeños y márcalos.</item>
+        <item>Planifica cuándo y dónde estudiarás, no solo qué.</item>
+        <item>Prémiate después de una sesión concentrada.</item>
+        <item>Sé amable contigo. Empezar tarde es mejor que no empezar.</item>
+    </string-array>
+    <string-array name="tips_stress">
+        <item>Inspira en 4, aguanta 4, espira en 6. Repite 5 veces.</item>
+        <item>Duerme bien antes de un examen. Un cerebro descansado recuerda más.</item>
+        <item>Haz un examen de práctica en condiciones reales para sentirte preparado.</item>
+        <item>Mueve el cuerpo: un paseo corto calma la mente.</item>
+        <item>Habla con alguien de confianza si te sientes desbordado. No estás solo.</item>
+    </string-array>
 </resources>

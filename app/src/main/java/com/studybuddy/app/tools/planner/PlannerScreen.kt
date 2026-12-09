@@ -1,5 +1,13 @@
 package com.studybuddy.app.tools.planner
 
+import kotlinx.coroutines.delay
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
 import android.Manifest
 import android.app.DatePickerDialog
 import android.os.Build
@@ -65,7 +73,14 @@ fun PlannerScreen(navigator: Navigator, vm: PlannerViewModel = hiltViewModel()) 
     var date by rememberSaveable { mutableStateOf(LocalDate.now().plusDays(14).toString()) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
-    ToolScaffold(stringResource(R.string.tool_planner), navigator::back) {
+    val scroll = rememberScrollState()
+    var timetableY by remember { mutableIntStateOf(0) }
+    var scrollRequests by remember { mutableIntStateOf(0) }
+    // After "Make my timetable", bring the new timetable into view (it is below the fold on most phones).
+    LaunchedEffect(plan, scrollRequests) {
+        if (scrollRequests > 0 && plan.isNotEmpty()) { delay(150); scroll.animateScrollTo(timetableY) }
+    }
+    ToolScaffold(stringResource(R.string.tool_planner), navigator::back, scroll = scroll) {
         SectionLabel(stringResource(R.string.your_exams))
         SbCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
             exams.forEachIndexed { i, e ->
@@ -109,7 +124,7 @@ fun PlannerScreen(navigator: Navigator, vm: PlannerViewModel = hiltViewModel()) 
                 PillChip(Dates.minutesLabel(m), { vm.setDailyMinutes(m) }, selected = minutes == m)
             }
         }
-        PrimaryButton(stringResource(R.string.make_timetable), { vm.generate() }, Modifier.fillMaxWidth(), enabled = exams.isNotEmpty())
+        PrimaryButton(stringResource(R.string.make_timetable), { vm.generate(); scrollRequests++ }, Modifier.fillMaxWidth(), enabled = exams.isNotEmpty())
 
         SbCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
             SettingsSwitchRow(
@@ -130,7 +145,11 @@ fun PlannerScreen(navigator: Navigator, vm: PlannerViewModel = hiltViewModel()) 
             }
         }
 
-        if (plan.isNotEmpty()) SectionLabel(stringResource(R.string.your_timetable))
+        if (plan.isNotEmpty()) {
+            Box(Modifier.onGloballyPositioned { timetableY = it.positionInParent().y.toInt() }) {
+                SectionLabel(stringResource(R.string.your_timetable))
+            }
+        }
         plan.forEach { (day, items) ->
             val d = LocalDate.parse(day)
             SbCard(Modifier.fillMaxWidth(), padding = PaddingValues(vertical = 8.dp)) {

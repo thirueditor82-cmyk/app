@@ -162,4 +162,184 @@
     </string-array>
     <string name="focus_needs_perm_sub">अनुमति चाहिए: नीचे अनुमति दें पर टैप करें</string>
     <string name="keep_running_title">फ़ोकस गार्ड चालू रखें (बैटरी)</string>
+    <plurals name="days_n">
+        <item quantity="one">%1$d दिन</item>
+        <item quantity="other">%1$d दिन</item>
+    </plurals>
+    <string name="add_file">फ़ाइल जोड़ें</string>
+    <string name="scan">कैमरे से स्कैन करें</string>
+    <string name="voice">बोलें</string>
+    <string name="voice_prompt">Buddy से पूछें…</string>
+    <string name="voice_unavailable">इस फ़ोन पर आवाज़ से लिखना उपलब्ध नहीं है</string>
+    <string name="file_not_supported">कृपया कोई फ़ोटो या PDF चुनें (15 MB तक)</string>
+    <string name="default_photo_prompt">इस फ़ोटो में जो है, उसमें मेरी मदद करो।</string>
+    <string name="default_pdf_prompt">इस दस्तावेज़ को समझने में मेरी मदद करो।</string>
+    <string name="error_not_configured">Buddy अभी जुड़ा नहीं है। अपने Firebase प्रोजेक्ट की google-services.json (Firebase AI Logic चालू करके) जोड़ें और ऐप फिर से बनाएँ।</string>
+    <string name="error_blocked">Buddy इसमें मदद नहीं कर सकता। चलो कोई और सवाल आज़माएँ!</string>
+    <string name="camera_hint">सवाल या पेज को स्क्रीन के अंदर रखें</string>
+    <string name="camera_error">कैमरा शुरू नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="camera_permission_needed">सवाल और नोट्स स्कैन करने के लिए Study Buddy को कैमरा चाहिए।</string>
+    <string name="allow_camera">कैमरा की अनुमति दें</string>
+    <string name="type_problem">अपना सवाल लिखें</string>
+    <string name="take_photo">फ़ोटो लें</string>
+    <string name="from_gallery">गैलरी</string>
+    <string name="remove_photo">फ़ोटो हटाएँ</string>
+    <string name="full_solution">पूरा हल</string>
+    <string name="hints_only">सिर्फ़ संकेत</string>
+    <string name="solve_it">हल करें</string>
+    <string name="give_hint">एक संकेत दो</string>
+    <string name="another_hint">एक और संकेत</string>
+    <string name="show_solution">हल दिखाएँ</string>
+    <string name="paste_text">अपना टेक्स्ट या नोट्स चिपकाएँ</string>
+    <string name="pick_pdf">PDF चुनें</string>
+    <string name="scan_page">पेज स्कैन करें</string>
+    <string name="summarise">सारांश बनाएँ</string>
+    <string name="make_flashcards_from_this">इससे फ़्लैशकार्ड बनाएँ</string>
+    <string name="subject_or_chapter">विषय या अध्याय</string>
+    <string name="exam_in">मेरी परीक्षा है</string>
+    <string name="topics_and_tips">ज़रूरी टॉपिक और टिप्स</string>
+    <string name="practice_test">अभ्यास टेस्ट</string>
+    <string name="mode_brainstorm">विचार सोचें</string>
+    <string name="mode_outline">रूपरेखा</string>
+    <string name="mode_grammar">व्याकरण सुधारें</string>
+    <string name="mode_clarity">स्पष्टता बढ़ाएँ</string>
+    <string name="hint_brainstorm">आप किस बारे में लिख रहे हैं?</string>
+    <string name="hint_outline">आपका विषय या असाइनमेंट</string>
+    <string name="hint_grammar">जाँचने के लिए टेक्स्ट चिपकाएँ</string>
+    <string name="hint_clarity">सुधारने के लिए टेक्स्ट चिपकाएँ</string>
+    <string name="help_me_write">मदद करो</string>
+    <string name="ask_buddy_more">Buddy से और पूछें</string>
+    <string name="quiz_topic">क्विज़ का विषय</string>
+    <string name="difficulty">कठिनाई</string>
+    <string name="easy">आसान</string>
+    <string name="medium">मध्यम</string>
+    <string name="hard">कठिन</string>
+    <string name="questions_count">सवालों की संख्या</string>
+    <string name="start_quiz">क्विज़ शुरू करें</string>
+    <string name="making_quiz">Buddy आपकी क्विज़ बना रहा है…</string>
+    <string name="quiz_failed">Buddy इस पर क्विज़ नहीं बना सका। कोई दूसरा या ज़्यादा साफ़ विषय आज़माएँ।</string>
+    <string name="question_x_of_y">सवाल %1$d / %2$d</string>
+    <string name="check_answer">जवाब जाँचें</string>
+    <string name="correct">सही! 🎉</string>
+    <string name="not_quite">पूरी तरह नहीं, कारण यह है</string>
+    <string name="next_question">अगला सवाल</string>
+    <string name="see_score">मेरा स्कोर देखें</string>
+    <string name="score_great">शानदार! आपको यह सच में आता है।</string>
+    <string name="score_good">बढ़िया! थोड़ा और अभ्यास और आप तैयार हैं।</string>
+    <string name="score_keep_going">अच्छी कोशिश! हर गलती सीखने की ओर एक कदम है।</string>
+    <string name="try_again">फिर कोशिश करें</string>
+    <string name="new_quiz">नई क्विज़</string>
+    <string name="from_topic">किसी विषय से</string>
+    <string name="from_notes">मेरे नोट्स से</string>
+    <string name="paste_notes">अपने नोट्स चिपकाएँ</string>
+    <string name="flashcard_topic">विषय</string>
+    <string name="make_flashcards">फ़्लैशकार्ड बनाएँ</string>
+    <string name="my_decks">मेरे डेक</string>
+    <string name="deck_progress">%2$d में से %1$d आते हैं</string>
+    <string name="my_notes">मेरे नोट्स</string>
+    <string name="flashcards_failed">Buddy इससे कार्ड नहीं बना सका। थोड़ा और विवरण जोड़कर देखें।</string>
+    <string name="round_done">राउंड पूरा!</string>
+    <string name="round_summary">इस राउंड में आपको %2$d में से %1$d कार्ड आए।</string>
+    <string name="study_learning_again">जो अभी सीख रहा हूँ, उन्हें दोहराएँ</string>
+    <string name="reset_deck">डेक फिर से शुरू करें</string>
+    <string name="card_x_of_y">कार्ड %1$d / %2$d</string>
+    <string name="your_exams">आपकी परीक्षाएँ</string>
+    <string name="subject">विषय</string>
+    <string name="add_exam">परीक्षा जोड़ें</string>
+    <string name="free_time_per_day">रोज़ का खाली समय</string>
+    <string name="make_timetable">मेरा टाइमटेबल बनाएँ</string>
+    <string name="daily_reminder">रोज़ पढ़ाई का रिमाइंडर</string>
+    <string name="reminder_at">%1$s बजे</string>
+    <string name="your_timetable">आपका टाइमटेबल</string>
+    <string name="task_final_revision">आख़िरी रिवीज़न: मुख्य बातें और सारांश नोट्स। अच्छी नींद लें!</string>
+    <string name="task_practice_test">अभ्यास टेस्ट, फिर अपनी गलतियाँ देखें</string>
+    <string name="task_practice_questions">हर टॉपिक पर अभ्यास सवाल</string>
+    <string name="task_learn_new">नए टॉपिक सीखें और छोटे नोट्स बनाएँ</string>
+    <string name="reminder_generic">आज 15 मिनट भी फ़र्क लाते हैं। शुरू करने के लिए Study Buddy खोलें!</string>
+    <string name="reminder_plan">आज की योजना: %1$s</string>
+    <string name="channel_reminders">पढ़ाई के रिमाइंडर</string>
+    <string name="channel_pomodoro">पोमोडोरो टाइमर</string>
+    <string name="channel_focus">फ़ोकस गार्ड</string>
+    <string name="focus_on_sub">ध्यान भटकाने वाले ऐप और ब्रेक पर नज़र</string>
+    <string name="focus_off_sub">ध्यान भटकाने वाले ऐप सीमित करने के लिए चालू करें</string>
+    <string name="study_session">पढ़ाई सत्र</string>
+    <string name="short_break">छोटा ब्रेक</string>
+    <string name="sessions_done">आज %1$d सत्र पूरे</string>
+    <string name="no_apps_yet">अभी कोई ऐप नहीं। जो ऐप सबसे ज़्यादा ध्यान भटकाते हैं, उन्हें जोड़ें।</string>
+    <string name="break_reminder_sub">%1$d मिनट फ़ोन चलाने के बाद %2$d मिनट आराम करें</string>
+    <string name="every">हर</string>
+    <string name="break_length">ब्रेक की अवधि</string>
+    <string name="study_time_lock">पढ़ाई के समय ध्यान भटकाने वाले ऐप बंद करें</string>
+    <string name="study_time_sub">इस समय में ध्यान भटकाने वाले ऐप बंद रहते हैं</string>
+    <string name="starts">शुरू</string>
+    <string name="ends">ख़त्म</string>
+    <string name="how_focus_guard_works">फ़ोकस गार्ड कैसे काम करता है और निजता</string>
+    <string name="daily_limit_x">रोज़ की सीमा: %1$s</string>
+    <string name="remove_app">सूची से हटाएँ</string>
+    <string name="pick_distracting_app">ध्यान भटकाने वाला ऐप चुनें</string>
+    <string name="search_apps">ऐप खोजें</string>
+    <string name="choose_pin">4 अंकों का पैरेंट PIN चुनें</string>
+    <string name="confirm_pin">PIN फिर से डालें</string>
+    <string name="pins_dont_match">PIN मेल नहीं खाए। फिर कोशिश करें।</string>
+    <string name="lock_msg_study_time">पढ़ाई का समय %1$s तक है, इसलिए %2$s अभी आराम कर रहा है। चलो कुछ मज़ेदार सीखें!</string>
+    <string name="focus_notification_title">फ़ोकस गार्ड चालू है</string>
+    <string name="focus_notification_text">आपको ध्यान लगाने में मदद कर रहा है</string>
+    <string name="focus_notification_break">ब्रेक का समय। आँखों को आराम दें 🌿</string>
+    <string name="focus_notification_left">आज फ़ोन का %1$s समय बाकी</string>
+    <string name="focus_notification_apps">%1$d ध्यान भटकाने वाले ऐप पर नज़र</string>
+    <string name="pomodoro_study_done_title">पढ़ाई सत्र पूरा! 🎉</string>
+    <string name="pomodoro_study_done_text">बढ़िया ध्यान। 5 मिनट का ब्रेक लें: स्ट्रेच करें, पानी पिएँ।</string>
+    <string name="pomodoro_break_done_title">ब्रेक ख़त्म</string>
+    <string name="pomodoro_break_done_text">एक और ध्यान वाले सत्र के लिए तैयार?</string>
+    <string name="info_what_title">फ़ोकस गार्ड क्या करता है</string>
+    <string name="info_what_body">फ़ोकस गार्ड आपको (या आपके माता-पिता को) फ़ोन का समय सेहतमंद रखने में मदद करता है। आप ध्यान भटकाने वाले ऐप और हर एक की रोज़ की सीमा चुनते हैं। सीमा पूरी होने पर, पढ़ाई के समय में, या लंबे समय तक लगातार इस्तेमाल के बाद, उस ऐप के ऊपर एक शांत ब्रेक स्क्रीन आती है।</string>
+    <string name="info_usage_title">उपयोग की पहुँच (PACKAGE_USAGE_STATS)</string>
+    <string name="info_usage_body">सिर्फ़ यह मापने के लिए कि आज आप हर ऐप में कितने मिनट बिताते हैं और अभी कौन-सा ऐप खुला है, ताकि सीमाएँ और ब्रेक काम करें और साप्ताहिक रिपोर्ट स्क्रीन टाइम दिखा सके।</string>
+    <string name="info_overlay_title">दूसरे ऐप के ऊपर दिखाएँ (SYSTEM_ALERT_WINDOW)</string>
+    <string name="info_overlay_body">सिर्फ़ समय पूरा होने पर ध्यान भटकाने वाले ऐप के ऊपर फ़ोकस गार्ड की ब्रेक स्क्रीन दिखाने के लिए। यह आपकी स्क्रीन पर लिखी चीज़ें कभी नहीं पढ़ता।</string>
+    <string name="info_service_title">हमेशा चालू निगरानी (फ़ोरग्राउंड सर्विस)</string>
+    <string name="info_service_body">फ़ोकस गार्ड चालू रहने पर एक छोटी सूचना दिखती है कि यह चल रहा है। यह हर कुछ सेकंड में सामने वाला ऐप जाँचता है। फ़ोकस गार्ड बंद करने पर यह पूरी तरह रुक जाता है।</string>
+    <string name="info_boot_title">रीस्टार्ट के बाद फिर शुरू</string>
+    <string name="info_boot_body">अगर फ़ोकस गार्ड चालू था, तो फ़ोन रीस्टार्ट होने के बाद यह फिर शुरू हो जाता है ताकि सीमाएँ काम करती रहें।</string>
+    <string name="info_privacy_title">आपका डेटा आपके फ़ोन पर रहता है</string>
+    <string name="info_privacy_body">ऐप उपयोग, सीमाएँ, चैट, फ़्लैशकार्ड और योजनाएँ सिर्फ़ इसी फ़ोन पर रहती हैं। उपयोग का डेटा कभी अपलोड या साझा नहीं होता। जवाब पाने के लिए सिर्फ़ Buddy से पूछे गए आपके सवाल Google के Gemini AI को भेजे जाते हैं।</string>
+    <string name="info_control_title">नियंत्रण आपके हाथ में</string>
+    <string name="info_control_body">आप कभी भी सीमाएँ बदल सकते हैं, फ़ोकस गार्ड रोक सकते हैं, या Android सेटिंग में अनुमतियाँ हटा सकते हैं। माता-पिता 4 अंकों का PIN सेट कर सकते हैं ताकि उनके बिना सीमाएँ न बदली जा सकें।</string>
+    <string name="report_needs_usage">यहाँ स्क्रीन टाइम देखने के लिए फ़ोकस गार्ड में उपयोग की पहुँच दें।</string>
+    <string name="time_per_app">हर ध्यान भटकाने वाले ऐप का समय (7 दिन)</string>
+    <string name="report_privacy">यह सब आपके फ़ोन पर ही गिना जाता है और कभी अपलोड नहीं होता।</string>
+    <string name="pin_explainer">फ़ोकस गार्ड बंद करने, सीमाएँ ढीली करने या किसी ऐप को जल्दी खोलने के लिए पैरेंट PIN चाहिए।</string>
+    <string name="change_pin">PIN बदलें</string>
+    <string name="remove_pin">PIN हटाएँ</string>
+    <string name="privacy_body">आपकी चैट, फ़्लैशकार्ड, क्विज़, योजनाएँ और फ़ोन उपयोग का डेटा सिर्फ़ इसी फ़ोन पर रहता है। उपयोग का डेटा कभी अपलोड नहीं होता। जब आप Buddy से कुछ पूछते हैं, तो आपका संदेश (और जोड़ी गई फ़ोटो या PDF) जवाब बनाने के लिए Firebase के ज़रिए Google के Gemini AI को भेजा जाता है।</string>
+    <string name="delete_all_confirm">इससे इस फ़ोन से सारी चैट, फ़्लैशकार्ड, क्विज़, योजनाएँ, सीमाएँ और सेटिंग मिट जाएँगी। इसे वापस नहीं किया जा सकता।</string>
+    <string name="about_body">Study Buddy %1$s\nएक दोस्ताना AI पढ़ाई साथी। जवाब AI बनाता है और कभी-कभी गलत हो सकते हैं, इसलिए ज़रूरी बातें जाँच लें।</string>
+    <string-array name="tips_memory">
+        <item>सिखाकर देखें: बात ज़ोर से ऐसे समझाएँ जैसे किसी दोस्त को। जहाँ अटकें, वही दोहराना है।</item>
+        <item>अंतराल पर दोहराएँ: 1 दिन, 3 दिन, फिर एक हफ़्ते बाद। फ़्लैशकार्ड इसे आसान बनाते हैं।</item>
+        <item>याद रखने की ट्रिक बनाएँ: सूची को मज़ेदार वाक्य या संक्षिप्त शब्द में बदलें।</item>
+        <item>चित्र बनाएँ: छोटा डायग्राम या माइंड मैप शब्दों से बेहतर याद रहता है।</item>
+        <item>दोबारा पढ़ने के बजाय खुद को परखें। याद करने से ही याददाश्त बनती है।</item>
+    </string-array>
+    <string-array name="tips_focus">
+        <item>पोमोडोरो आज़माएँ: 25 मिनट ध्यान, फिर 5 मिनट ब्रेक।</item>
+        <item>फ़ोन दूसरे कमरे में रखें, या फ़ोकस गार्ड चालू करें।</item>
+        <item>हर सत्र की शुरुआत एक छोटे, साफ़ लक्ष्य को लिखकर करें।</item>
+        <item>मेज़ पर सिर्फ़ ज़रूरी चीज़ें रखें।</item>
+        <item>ताज़ा रहने के लिए हर एक-दो घंटे में विषय बदलें।</item>
+    </string-array>
+    <string-array name="tips_procrastination">
+        <item>2 मिनट का नियम: ऐसे काम से शुरू करें जिसमें सिर्फ़ 2 मिनट लगें।</item>
+        <item>बड़े काम को छोटे कदमों में बाँटें और टिक करते जाएँ।</item>
+        <item>क्या पढ़ना है ही नहीं, कब और कहाँ पढ़ना है, यह भी तय करें।</item>
+        <item>ध्यान वाले सत्र के बाद खुद को इनाम दें।</item>
+        <item>खुद पर नरमी रखें। देर से शुरू करना, शुरू न करने से बेहतर है।</item>
+    </string-array>
+    <string-array name="tips_stress">
+        <item>4 गिनकर साँस लें, 4 तक रोकें, 6 तक छोड़ें। 5 बार दोहराएँ।</item>
+        <item>परीक्षा से पहले अच्छी नींद लें। आराम किया दिमाग ज़्यादा याद रखता है।</item>
+        <item>तैयार महसूस करने के लिए परीक्षा जैसे माहौल में अभ्यास टेस्ट दें।</item>
+        <item>शरीर हिलाएँ: थोड़ी सैर मन को शांत करती है।</item>
+        <item>घबराहट हो तो किसी भरोसेमंद से बात करें। आप अकेले नहीं हैं।</item>
+    </string-array>
 </resources>
