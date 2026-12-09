@@ -1,0 +1,46 @@
+# Runs the debug APK on an Android emulator, taps through onboarding and records screenshots + crash logs.
+# Screenshots are attached to the public release "ui-check-<run>" so they can be viewed without signing in.
+name: UI check
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build APK
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Run on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            mkdir -p shots && python3 scripts/ui_walk.py shots || true
+            adb logcat -d > shots/logcat.txt || true
+            echo "===== CRASHES =====" ; grep -E -A40 "FATAL EXCEPTION|AndroidRuntime" shots/logcat.txt | head -200 || true
+            echo "===== APP LOG =====" ; grep -iE "studybuddy|System.err" shots/logcat.txt | tail -80 || true
+      - name: Publish screenshots
+        if: always()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ui-check-${{ github.run_number }}
+          name: UI check ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: shots/*
