@@ -40,8 +40,9 @@ u.adb("shell", "monkey", "-p", CLOCK, "-c", "android.intent.category.LAUNCHER", 
 for minute in range(1, 8):
     time.sleep(60)
     u.shot(f"clock-minute-{minute}")
-    t = " ".join(u.texts())
-    if "Great job noticing" in t or "limit" in t.lower() and "Study Buddy" in t:
+    # uiautomator can't read overlay windows, so ask the window manager whether our overlay is up.
+    wins = u.adb("shell", "dumpsys", "window", "windows")
+    if any("com.studybuddy.app" in block and "APPLICATION_OVERLAY" in block for block in wins.split("Window #")):
         print(f"LOCK SCREEN SHOWN after ~{minute} min")
         break
 else:
