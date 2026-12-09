@@ -7,7 +7,6 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.studybuddy.app.R
 
@@ -41,7 +40,7 @@ val SbTypography = Typography(
     titleLarge = heading.copy(fontSize = 20.sp, lineHeight = 28.sp),
     titleMedium = body.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp),
     titleSmall = body.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp),
-    bodyLarge = body.copy(fontSize = 16.sp, lineHeight = 1.6.em),               // Chat text
+    bodyLarge = body.copy(fontSize = 16.sp, lineHeight = 26.sp),                // Chat text (1.6x; sp like the rest so styles can animate)
     bodyMedium = body.copy(fontSize = 14.sp, lineHeight = 21.sp),
     bodySmall = body.copy(fontSize = 12.sp, lineHeight = 17.sp),
     labelLarge = body.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium, lineHeight = 20.sp),
