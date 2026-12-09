@@ -30,7 +30,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class AppRow(val pkg: String, val label: String, val limitMinutes: Int, val usedMinutes: Int)
-data class Perms(val usage: Boolean = false, val overlay: Boolean = false) { val granted: Boolean get() = usage && overlay }
+data class Perms(val usage: Boolean = false, val overlay: Boolean = false, val battery: Boolean = true) { val granted: Boolean get() = usage && overlay }
 
 @HiltViewModel
 class FocusGuardViewModel @Inject constructor(
@@ -64,7 +64,11 @@ class FocusGuardViewModel @Inject constructor(
     val unlocked: StateFlow<Boolean> = _unlocked.asStateFlow()
 
     fun refresh() = viewModelScope.launch {
-        _perms.value = Perms(FocusPermissions.hasUsageAccess(context), FocusPermissions.canDrawOverlays(context))
+        _perms.value = Perms(
+            FocusPermissions.hasUsageAccess(context),
+            FocusPermissions.canDrawOverlays(context),
+            FocusPermissions.ignoresBatteryOptimizations(context),
+        )
         usageToday.value = withContext(Dispatchers.IO) { usage.usageToday() }
         controller.sync()
     }

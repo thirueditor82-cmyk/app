@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 
@@ -23,6 +24,15 @@ object FocusPermissions {
     }
 
     fun canDrawOverlays(context: Context): Boolean = Settings.canDrawOverlays(context)
+
+    /** True when Android won't put Study Buddy to sleep to save battery (keeps Focus Guard running). */
+    fun ignoresBatteryOptimizations(context: Context): Boolean =
+        context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) ?: true
+
+    @android.annotation.SuppressLint("BatteryLife")
+    fun batteryIntent(context: Context): Intent =
+        Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     fun allGranted(context: Context) = hasUsageAccess(context) && canDrawOverlays(context)
 

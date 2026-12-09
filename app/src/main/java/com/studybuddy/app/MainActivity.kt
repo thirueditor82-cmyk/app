@@ -11,18 +11,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.studybuddy.app.core.study.StudyTimeTracker
+import com.studybuddy.app.focusguard.FocusGuardController
 import com.studybuddy.app.navigation.AppNavHost
 import com.studybuddy.app.ui.theme.StudyBuddyTheme
 import com.studybuddy.app.ui.theme.SbTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** Single activity. AppCompat so the per-app language picker works on every Android version. */
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var studyTimeTracker: StudyTimeTracker
+    @Inject lateinit var focusGuard: FocusGuardController
     private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +44,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     // Time with Study Buddy open counts as study time (used for streaks and the weekly report).
-    override fun onStart() { super.onStart(); studyTimeTracker.onAppVisible() }
+    override fun onStart() {
+        super.onStart()
+        studyTimeTracker.onAppVisible()
+        // Restart Focus Guard if the phone stopped it while the app was closed.
+        lifecycleScope.launch { focusGuard.sync() }
+    }
     override fun onStop() { studyTimeTracker.onAppHidden(); super.onStop() }
 }

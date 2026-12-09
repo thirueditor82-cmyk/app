@@ -161,4 +161,5 @@
         <item>Come algo sano, como fruta o frutos secos</item>
     </string-array>
     <string name="focus_needs_perm_sub">Necesita permiso: toca Permitir abajo</string>
+    <string name="keep_running_title">Mantener Focus Guard activo (batería)</string>
 </resources>

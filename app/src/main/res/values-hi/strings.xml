@@ -161,4 +161,5 @@
         <item>फल या मेवे जैसा कुछ हेल्दी खाएँ</item>
     </string-array>
     <string name="focus_needs_perm_sub">अनुमति चाहिए: नीचे अनुमति दें पर टैप करें</string>
+    <string name="keep_running_title">फ़ोकस गार्ड चालू रखें (बैटरी)</string>
 </resources>

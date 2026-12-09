@@ -161,4 +161,5 @@
         <item>பழம் அல்லது கொட்டைகள் போன்ற ஆரோக்கிய சிற்றுண்டி சாப்பிடுங்கள்</item>
     </string-array>
     <string name="focus_needs_perm_sub">அனுமதி தேவை: கீழே அனுமதி என்பதைத் தட்டவும்</string>
+    <string name="keep_running_title">Focus Guard இயங்கிக்கொண்டே இருக்கட்டும் (பேட்டரி)</string>
 </resources>

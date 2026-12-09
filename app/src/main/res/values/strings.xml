@@ -344,4 +344,5 @@
         <item>Talk to someone you trust if you feel overwhelmed. You\'re not alone.</item>
     </string-array>
     <string name="focus_needs_perm_sub">Needs permission: tap Allow below</string>
+    <string name="keep_running_title">Keep Focus Guard running (battery)</string>
 </resources>

@@ -135,6 +135,12 @@ fun FocusGuardScreen(navigator: Navigator, vm: FocusGuardViewModel = hiltViewMod
                     context.startActivity(FocusPermissions.overlayIntent(context))
                 })
             }
+            if (!perms.battery) {
+                CardDivider()
+                SettingsRow(stringResource(R.string.keep_running_title), stringResource(R.string.allow), onClick = {
+                    runCatching { context.startActivity(FocusPermissions.batteryIntent(context)) }
+                })
+            }
         }
 
         // Pomodoro
