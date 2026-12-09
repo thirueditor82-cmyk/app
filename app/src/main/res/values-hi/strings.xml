@@ -160,4 +160,5 @@
         <item>आँखें बंद करके थोड़ा आराम दें</item>
         <item>फल या मेवे जैसा कुछ हेल्दी खाएँ</item>
     </string-array>
+    <string name="focus_needs_perm_sub">अनुमति चाहिए: नीचे अनुमति दें पर टैप करें</string>
 </resources>

@@ -343,4 +343,5 @@
         <item>Move your body: a short walk calms the mind.</item>
         <item>Talk to someone you trust if you feel overwhelmed. You\'re not alone.</item>
     </string-array>
+    <string name="focus_needs_perm_sub">Needs permission: tap Allow below</string>
 </resources>

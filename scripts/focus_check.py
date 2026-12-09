@@ -22,7 +22,9 @@ u.tap_scrolling("Add apps"); time.sleep(3); u.shot("fg-picker")
 if u.tap_class("android.widget.EditText"):
     u.adb("shell", "input", "text", "Clock"); time.sleep(2)
 u.tap("Clock", index=-1); time.sleep(2); u.shot("fg-added")
-u.tap_scrolling("Clock"); time.sleep(2); u.shot("fg-limit-dialog")
+if not any(n.get("class") == "android.widget.SeekBar" for n in u.nodes()):
+    u.tap_scrolling("Clock"); time.sleep(2)
+u.shot("fg-limit-dialog")
 for n in u.nodes():
     if n.get("class") == "android.widget.SeekBar":
         a, b, c, d = map(int, re.findall(r"\d+", n.get("bounds")))

@@ -103,8 +103,25 @@ fun FocusGuardScreen(navigator: Navigator, vm: FocusGuardViewModel = hiltViewMod
             SettingsSwitchRow(
                 stringResource(R.string.focus_guard),
                 checked = focus.enabled && perms.granted,
-                subtitle = stringResource(if (focus.enabled && perms.granted) R.string.focus_on_sub else R.string.focus_off_sub),
-                onChange = { on -> if (on) vm.setEnabled(true) else guarded { vm.setEnabled(false) } },
+                subtitle = stringResource(
+                    when {
+                        focus.enabled && perms.granted -> R.string.focus_on_sub
+                        focus.enabled -> R.string.focus_needs_perm_sub
+                        else -> R.string.focus_off_sub
+                    },
+                ),
+                onChange = { on ->
+                    if (on) {
+                        vm.setEnabled(true)
+                        // Focus Guard can't run without both permissions: take the learner straight to the missing one.
+                        when {
+                            !perms.usage -> context.startActivity(FocusPermissions.usageAccessIntent())
+                            !perms.overlay -> context.startActivity(FocusPermissions.overlayIntent(context))
+                        }
+                    } else {
+                        guarded { vm.setEnabled(false) }
+                    }
+                },
             )
             if (!perms.usage) {
                 CardDivider()
@@ -261,7 +278,11 @@ fun FocusGuardScreen(navigator: Navigator, vm: FocusGuardViewModel = hiltViewMod
         LimitDialog(row, onSave = { vm.setLimit(row.pkg, row.label, it); editing = null }, onRemove = { vm.removeApp(row.pkg); editing = null }, onDismiss = { editing = null })
     }
     if (picking) {
-        AppPickerDialog(vm, onPick = { app -> picking = false; vm.setLimit(app.packageName, app.label, 60) }, onDismiss = { picking = false })
+        AppPickerDialog(vm, onPick = { app ->
+            picking = false
+            vm.setLimit(app.packageName, app.label, 60)
+            editing = AppRow(app.packageName, app.label, 60, 0) // let the learner choose the limit right away
+        }, onDismiss = { picking = false })
     }
 }
 

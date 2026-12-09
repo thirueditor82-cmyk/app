@@ -160,4 +160,5 @@
         <item>Cierra los ojos y descánsalos un momento</item>
         <item>Come algo sano, como fruta o frutos secos</item>
     </string-array>
+    <string name="focus_needs_perm_sub">Necesita permiso: toca Permitir abajo</string>
 </resources>
