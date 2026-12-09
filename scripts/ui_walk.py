@@ -72,3 +72,26 @@ time.sleep(4); shot("final")
 adb("shell", "am", "force-stop", PKG)
 adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
 time.sleep(6); shot("relaunch")
+
+# ---- Tour of the main screens (each opened, screenshotted, then closed with Back) ----
+def back():
+    adb("shell", "input", "keyevent", "4"); time.sleep(1.5)
+
+if tap_class("android.widget.EditText"):
+    adb("shell", "input", "text", "hello")
+    adb("shell", "input", "keyevent", "111")
+    tap("Send", required=False); time.sleep(4); shot("chat-sent")
+
+tap("Chat history"); shot("drawer")
+tap("Study Tools"); shot("tools")
+for tool in ["Problem Solver", "Quiz Maker", "Flashcards", "Summariser", "Study Planner", "Exam Prep", "Writing Helper", "Study Tips"]:
+    if tap(tool, required=False):
+        shot("tool-" + tool.replace(" ", "_"))
+        back()
+back()
+for screen in ["Focus Guard", "Reports", "Settings"]:
+    tap("Chat history", required=False)
+    if tap(screen, required=False):
+        shot(screen.replace(" ", "_"))
+        back()
+shot("end")

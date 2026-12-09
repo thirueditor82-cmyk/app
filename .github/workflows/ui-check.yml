@@ -33,7 +33,7 @@ jobs:
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             mkdir -p shots && python3 scripts/ui_walk.py shots || true
             adb logcat -d > shots/logcat.txt || true
-            echo "===== CRASHES =====" ; grep -E -A40 "FATAL EXCEPTION|AndroidRuntime" shots/logcat.txt | head -200 || true
+            echo "===== CRASHES =====" ; grep -A30 "FATAL EXCEPTION" shots/logcat.txt | head -200 || true
             echo "===== APP LOG =====" ; grep -iE "studybuddy|System.err" shots/logcat.txt | tail -80 || true
       - name: Publish screenshots
         if: always()
