@@ -25,8 +25,8 @@ const fallback = (() => {
     onUpdate() {},
     async getClaudeLink() { const s = read(); return { enabled: !!s.claude, lastCall: s.claudeLastCall || 0 }; },
     async setClaudeLink(on) { const s = read(); s.claude = !!on; write(s); return { enabled: s.claude, lastCall: s.claudeLastCall || 0 }; },
-    // Tests set window.__claudeOpen = 'no_app' | 'offline' to act as a computer without Claude Desktop.
-    async loginClaude() { const s = read(); s.claude = true; write(s); const err = window.__claudeOpen || null; return { enabled: true, opened: !err, error: err }; },
+    // Tests set window.__claudeOpen = 'no_app' | 'config_broken' to act as a computer without Claude Desktop.
+    async loginClaude() { const s = read(); s.claude = true; write(s); const err = window.__claudeOpen || null; return { enabled: true, added: !err, error: err }; },
     onClaudeUsed(cb) { window.__claudeUsed = cb; },
     onClaudeCall(cb) { window.__claudeCall = cb; },               // lets UI tests drive the Claude link
     claudeReply(id, r) { (window.__claudeReplies ||= {})[id] = r; },

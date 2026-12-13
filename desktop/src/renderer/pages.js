@@ -241,17 +241,18 @@ function claudeCard(claude, hasPin) {
     login.disabled = true;
     const r = await desktop.loginClaude();
     login.disabled = false;
-    if (r.opened) toast(t('dg_claude_opening'));
-    else if (r.error === 'no_app') {
-      dialog({
-        title: t('dg_claude_login'),
-        body: h('p', { class: 'muted' }, t('dg_claude_no_app')),
-        actions: [
-          { text: t('cancel'), onClick: (close) => close() },
-          { text: t('dg_claude_get_app'), kind: 'primary', onClick: (close) => { window.open(CLAUDE_DESKTOP_URL, '_blank'); close(); } },
-        ],
-      });
-    } else toast(t('error_offline'));
+    const info = (text, withGetApp = false) => dialog({
+      title: t('dg_claude_login'),
+      body: h('p', { class: 'muted pre' }, text),
+      actions: withGetApp
+        ? [{ text: t('cancel'), onClick: (close) => close() },
+          { text: t('dg_claude_get_app'), kind: 'primary', onClick: (close) => { window.open(CLAUDE_DESKTOP_URL, '_blank'); close(); } }]
+        : [{ text: t('ok'), kind: 'primary', onClick: (close) => close() }],
+    });
+    if (r.added) info(t('dg_claude_added'));
+    else if (r.error === 'no_app') info(t('dg_claude_no_app'), true);
+    else if (r.error === 'config_broken') info(t('dg_claude_config_broken'));
+    else toast(t('error_generic'));
     render();
   }, { kind: claude.enabled ? 'secondary' : 'primary', icon: claude.enabled ? 'refresh' : null });
 

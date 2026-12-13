@@ -35,6 +35,7 @@
       "preload.js",
       "preload-lock.js",
       "src/shared/focusRules.js",
+      "src/shared/claudeConfig.js",
       "dist/renderer/**/*",
       "assets/**/*",
       "package.json"
@@ -76,8 +77,8 @@
     ],
     "extraResources": [
       {
-        "from": "release/StudyBuddy-Claude.mcpb",
-        "to": "StudyBuddy-Claude.mcpb"
+        "from": "dist/mcpb/server",
+        "to": "mcp-server"
       }
     ]
   },

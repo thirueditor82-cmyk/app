@@ -10,6 +10,7 @@ const fs = require('node:fs');
 const crypto = require('node:crypto');
 const http = require('node:http');
 const rules = require('./src/shared/focusRules.js');
+const claudeConfig = require('./src/shared/claudeConfig.js');
 const { autoUpdater } = require('electron-updater');
 
 const RENDERER = path.join(__dirname, 'dist', 'renderer');
@@ -277,28 +278,65 @@ function stopClaudeLink() {
 }
 ipcMain.on('claude-reply', (_e, id, r) => pendingClaude.get(id)?.(r));
 
-// "Log in to Claude": the extension ships inside the app (same version), so one click turns on
-// the link and hands the file to Claude Desktop, which asks to install it. Claude Desktop keeps
-// its own sign-in; Study Buddy never sees the Claude account.
-const EXTENSION = 'StudyBuddy-Claude.mcpb';
-const EXTENSION_URL = `https://github.com/thirueditor82-cmyk/app/releases/download/desktop-latest/${EXTENSION}`;
-async function extensionFile() {
-  const bundled = app.isPackaged ? path.join(process.resourcesPath, EXTENSION) : path.join(__dirname, 'release', EXTENSION);
-  if (fs.existsSync(bundled)) return bundled;
-  // Fallback (an old build without the bundled copy): download it once.
-  const file = path.join(app.getPath('userData'), EXTENSION);
-  const res = await fetch(EXTENSION_URL);
-  if (!res.ok) throw new Error(`download failed: ${res.status}`);
-  fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
-  return file;
+// "Log in to Claude": adds Study Buddy to Claude Desktop's settings file. Claude Desktop then
+// starts this program in Node mode with the small server script (no Node.js install, no .mcpb
+// file association needed). Claude Desktop keeps its own sign-in; Study Buddy never sees it.
+function claudeTargets() {
+  return claudeConfig.claudeConfigTargets({
+    appData: app.getPath('appData'),
+    localAppData: process.env.LOCALAPPDATA || path.join(app.getPath('home'), 'AppData', 'Local'),
+    exists: (p) => fs.existsSync(p),
+    list: (p) => { try { return fs.readdirSync(p); } catch { return []; } },
+  });
 }
-async function claudeLogin() {
-  data.claudeLink = true; saveData(true); startClaudeLink();
-  let file;
-  try { file = await extensionFile(); } catch { return { enabled: true, opened: false, error: 'offline' }; }
-  // openPath returns '' on success, or an error text when no app opens .mcpb files (no Claude Desktop).
-  const err = await shell.openPath(file);
-  return { enabled: true, opened: !err, error: err ? 'no_app' : null };
+
+/** Copies the server script to a folder that doesn't move (the portable app unpacks to temp). */
+function installServerScript() {
+  const from = app.isPackaged ? path.join(process.resourcesPath, 'mcp-server') : path.join(__dirname, 'dist', 'mcpb', 'server');
+  const to = path.join(app.getPath('userData'), 'claude-server');
+  fs.mkdirSync(to, { recursive: true });
+  for (const f of ['index.js', 'package.json']) fs.copyFileSync(path.join(from, f), path.join(to, f));
+  return path.join(to, 'index.js');
+}
+
+function writeConfig(file, change) {
+  const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const next = change(text);
+  if (next == null || next === text) return;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (text && !fs.existsSync(file + '.before-study-buddy')) fs.copyFileSync(file, file + '.before-study-buddy');
+  fs.writeFileSync(file + '.tmp', next);
+  fs.renameSync(file + '.tmp', file);
+}
+
+/** Adds Study Buddy to Claude Desktop. Returns null when done, or an error code. */
+function addToClaude() {
+  const { installed, files } = claudeTargets();
+  if (!installed) return 'no_app';
+  let entry;
+  try {
+    const exe = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+    entry = claudeConfig.serverEntry(exe, installServerScript());
+  } catch { return 'failed'; }
+  let error = null; let wrote = 0;
+  for (const file of files) {
+    try { writeConfig(file, (t) => claudeConfig.addToConfig(t, entry)); wrote++; } catch (e) { error = e.message === 'config_broken' ? 'config_broken' : 'failed'; }
+  }
+  return wrote ? null : error || 'failed';
+}
+
+function removeFromClaude() {
+  for (const file of claudeTargets().files) {
+    try { if (fs.existsSync(file)) writeConfig(file, claudeConfig.removeFromConfig); } catch { /* leave it */ }
+  }
+}
+
+function claudeLogin() {
+  data.claudeLink = true; startClaudeLink();
+  const error = addToClaude();
+  if (!error) data.claudeAdded = true;
+  saveData(true);
+  return { enabled: true, added: !error, error };
 }
 
 // ---------------------------------------------------------------- IPC
@@ -322,15 +360,16 @@ handle('pin:verify', (pin) => verifyPin(pin));
 handle('notify', (title, body) => notify(String(title), String(body)));
 handle('app:quit', () => doQuit());
 handle('app:resetAll', () => {
-  stopClaudeLink(); data = {}; fs.rmSync(dataFile(), { force: true }); loadData(); closeLocks(); applyLoginItem(); saveData(true);
+  stopClaudeLink(); if (data.claudeAdded) removeFromClaude(); data = {}; fs.rmSync(dataFile(), { force: true }); loadData(); closeLocks(); applyLoginItem(); saveData(true);
 });
 handle('app:setLanguage', (tag) => { data.lang = String(tag); saveData(); });
 handle('app:labels', (l) => { labels = { ...labels, ...l }; updateTray(); });
 handle('claude:get', () => ({ enabled: !!data.claudeLink, lastCall: data.claudeLastCall || 0 }));
 handle('claude:login', () => claudeLogin());
 handle('claude:set', (on) => {
-  data.claudeLink = !!on; saveData(true);
-  if (data.claudeLink) startClaudeLink(); else stopClaudeLink();
+  data.claudeLink = !!on;
+  if (data.claudeLink) startClaudeLink(); else { stopClaudeLink(); if (data.claudeAdded) { removeFromClaude(); data.claudeAdded = false; } }
+  saveData(true);
   return { enabled: data.claudeLink, lastCall: data.claudeLastCall || 0 };
 });
 handle('update:get', () => update);
@@ -370,6 +409,8 @@ app.whenReady().then(() => {
   applyLoginItem();
   setupUpdates();
   if (data.claudeLink) startClaudeLink();
+  // Keep Claude Desktop pointing at this version's server script (after updates or a move).
+  if (data.claudeLink && data.claudeAdded) addToClaude();
   const redoLocks = () => { if (lockState) { const st = lockState; closeLocks(); showLocks(st); } };
   screen.on('display-added', redoLocks);
   screen.on('display-removed', redoLocks);
