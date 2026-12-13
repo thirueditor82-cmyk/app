@@ -175,7 +175,7 @@ private fun IntroPages(languageName: String, onChangeLanguage: () -> Unit, onDon
 private fun FullLogo() {
     Image(
         painterResource(R.drawable.logo_full), contentDescription = stringResource(R.string.app_name),
-        modifier = Modifier.height(260.dp).clip(RoundedCornerShape(28.dp)).background(Color.White).padding(18.dp),
+        modifier = Modifier.height(190.dp).clip(RoundedCornerShape(24.dp)).background(Color.White).padding(18.dp),
         contentScale = ContentScale.Fit,
     )
 }
