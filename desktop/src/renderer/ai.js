@@ -1,35 +1,10 @@
-// Gemini through Firebase AI Logic (web SDK). No Gemini API key in the app: Firebase keeps it on
-// Google's side. The Firebase web config only holds public project identifiers.
-import { initializeApp } from 'firebase/app';
-import { getAI, getGenerativeModel, GoogleAIBackend } from 'firebase/ai';
-import firebaseConfig from './gen/firebase-config.js';
-import SYSTEM_PROMPT from './gen/system-prompt.js';
+// Gemini through Study Buddy's Supabase Edge Function "ask-buddy". No Gemini API key in the app:
+// it is stored on Supabase, and the function only answers signed-in users (a guest is fine).
+// The function adds Buddy's personality and the learner profile on the server.
+import { isConfigured, accessToken, tokenRejected, functionsUrl, anonKey } from './cloud.js';
 import { t } from './i18n.js';
 
-const MODEL = 'gemini-2.5-flash';
-export const isConfigured = () => !!(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId);
-
-let ai = null;
-function service() {
-  if (!isConfigured()) throw Object.assign(new Error('not configured'), { notConfigured: true });
-  if (!ai) ai = getAI(initializeApp(firebaseConfig), { backend: new GoogleAIBackend() });
-  return ai;
-}
-
-/** Buddy's personality plus what we know about the learner (same as the Android app). */
-function systemInstruction(profile, languageName) {
-  let s = SYSTEM_PROMPT + '\n\nLEARNER PROFILE (from the app)';
-  if (profile.name) s += `\n- Name: ${profile.name}`;
-  if (profile.level) s += `\n- Level: ${profile.level}`;
-  s += `\n- App language: ${languageName}`;
-  s += "\n- When the learner's message language is unclear (for example, a tool request written by the app), reply in the app language.";
-  s += '\n- Format answers in Markdown. Write maths with LaTeX between $ signs, e.g. $x^2 + 1$.';
-  return s;
-}
-
-function model(profile, languageName) {
-  return getGenerativeModel(service(), { model: MODEL, systemInstruction: systemInstruction(profile, languageName) });
-}
+export { isConfigured };
 
 /** A File (image or PDF) → Gemini inline data part. */
 export async function filePart(file) {
@@ -48,17 +23,56 @@ export const isSupportedFile = (f) => f && f.size <= MAX_FILE_BYTES && (f.type.s
  * `signal` (AbortSignal) stops streaming early and keeps what arrived.
  */
 export async function streamReply({ profile, languageName, history, prompt, attachment, onText, signal }) {
-  const chat = model(profile, languageName).startChat({
-    history: history.filter((m) => m.text).map((m) => ({ role: m.user ? 'user' : 'model', parts: [{ text: m.text }] })),
-  });
-  const parts = [{ text: prompt }];
-  if (attachment) parts.unshift(attachment);
-  const result = await chat.sendMessageStream(parts);
+  if (!isConfigured()) throw Object.assign(new Error('not configured'), { code: 'not_configured' });
+  const contents = history.filter((m) => m.text).map((m) => ({ role: m.user ? 'user' : 'model', parts: [{ text: m.text }] }));
+  contents.push({ role: 'user', parts: attachment ? [attachment, { text: prompt }] : [{ text: prompt }] });
+  const body = JSON.stringify({ contents, profile: { name: profile.name, level: profile.level, language: languageName } });
+
+  let res;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const token = await accessToken();
+    try {
+      res = await fetch(functionsUrl('ask-buddy'), {
+        method: 'POST', body, signal,
+        headers: { Authorization: `Bearer ${token}`, apikey: anonKey(), 'Content-Type': 'application/json' },
+      });
+    } catch (e) {
+      if (signal?.aborted) return '';
+      throw Object.assign(new Error('offline'), { code: 'offline', cause: e });
+    }
+    if (res.status !== 401 || attempt) break;
+    tokenRejected();               // stale session: get a fresh token and try once more
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw Object.assign(new Error(err.error || `http_${res.status}`), { code: err.error || 'generic' });
+  }
+
   let text = '';
-  for await (const chunk of result.stream) {
-    if (signal?.aborted) break;
-    text += chunk.text();
-    onText?.(text);
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let nl;
+      while ((nl = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, nl).trim();
+        buffer = buffer.slice(nl + 1);
+        if (!line.startsWith('data:')) continue;
+        const payload = line.slice(5).trim();
+        if (payload === '[DONE]') return text;
+        const msg = JSON.parse(payload);
+        if (msg.error) throw Object.assign(new Error(msg.error), { code: msg.error });
+        text += msg.text || '';
+        onText?.(text);
+      }
+    }
+  } catch (e) {
+    if (signal?.aborted) return text;
+    throw e;
   }
   return text;
 }
@@ -70,11 +84,12 @@ export async function generate({ profile, languageName, prompt, attachment, onTe
 
 /** Friendly message for an error (same wording as the phone app). */
 export function errorMessage(e) {
-  const text = String(e?.message || e) + ' ' + String(e?.cause?.message || '');
-  if (e?.notConfigured) return t('dg_not_configured');
-  if (!navigator.onLine || /Failed to fetch|NetworkError|network|timeout/i.test(text)) return t('error_offline');
-  if (/quota|429|RESOURCE_EXHAUSTED/i.test(text)) return t('error_busy');
-  if (/API key|PERMISSION_DENIED|403|api-not-enabled|not been used in project/i.test(text)) return t('dg_not_configured');
-  if (/SAFETY|blocked/i.test(text)) return t('error_blocked');
-  return t('error_generic');
+  switch (e?.code) {
+    case 'not_configured': return t('error_not_configured');
+    case 'offline': return navigator.onLine ? t('error_generic') : t('error_offline');
+    case 'busy': return t('error_busy');
+    case 'limit': return t('error_limit');
+    case 'blocked': return t('error_blocked');
+    default: return navigator.onLine ? t('error_generic') : t('error_offline');
+  }
 }

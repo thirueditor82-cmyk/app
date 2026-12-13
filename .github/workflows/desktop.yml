@@ -1,6 +1,6 @@
 # Builds the Windows app (installer + portable .exe) on a Windows runner and publishes it to the
-# release "desktop-latest". Add the Firebase *Web app* config as the repository secret
-# FIREBASE_WEB_CONFIG (the firebaseConfig object from the Firebase console) so Buddy can answer.
+# release "desktop-latest". With the Supabase secrets set (see supabase.yml) the app is connected
+# to your Supabase project, and the Claude extension is also put in the Supabase "downloads" bucket.
 name: Build Windows app
 on:
   push:
@@ -8,7 +8,7 @@ on:
       - 'desktop/**'
       - 'app/src/main/res/values*/strings.xml'
       - 'app/src/main/res/font/**'
-      - 'app/src/main/java/**/SystemPrompt.kt'
+      - 'scripts/supabase-*.sh'
       - '.github/workflows/desktop.yml'
   workflow_dispatch:
 permissions:
@@ -28,16 +28,11 @@ jobs:
           cache: npm
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
-      - name: Use Firebase web config if provided
+      - name: Connect to Supabase (project address and public key)
         env:
-          FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
-        run: |
-          if [ -n "$FIREBASE_WEB_CONFIG" ]; then
-            printf '%s' "$FIREBASE_WEB_CONFIG" > firebase-config.json
-            echo "Firebase web config added"
-          else
-            echo "::warning::FIREBASE_WEB_CONFIG secret not set: Buddy will show 'not connected'"
-          fi
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: bash ../scripts/supabase-env.sh
       - name: Set version
         run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version
       - name: Build installer and portable app
@@ -45,7 +40,7 @@ jobs:
           NODE_ENV: production
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run dist
-      - name: Unit tests (logic, Focus Guard rules, Claude extension)
+      - name: Unit tests (logic, Focus Guard rules, backup format, Claude extension)
         run: npm test
       - name: Check the update files exist
         run: ls -la release && test -f release/latest.yml && test -f release/StudyBuddy-Setup.exe.blockmap && test -f release/StudyBuddy-Claude.mcpb
@@ -77,3 +72,6 @@ jobs:
             desktop/release/StudyBuddy-Portable.exe
             desktop/release/latest.yml
             desktop/release/StudyBuddy-Claude.mcpb
+      # The .exe files (over 100 MB) stay on GitHub: Supabase's free plan allows 50 MB per file.
+      - name: Put the Claude extension on Supabase Storage
+        run: bash ../scripts/supabase-upload.sh release/StudyBuddy-Claude.mcpb StudyBuddy-Claude.mcpb application/zip

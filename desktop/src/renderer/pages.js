@@ -6,6 +6,7 @@ import { h, icon, button, chip, chipRow, switchRow, card, sectionLabel, toast, d
 import { desktop } from './bridge.js';
 import { todayIso, isoFromDay, dayNumber, streak } from '../shared/logic.mjs';
 import { levelPicker, render, renderSidebarStatus, updateInfo } from './app.js';
+import * as cloud from './cloud.js';
 
 const verifyPin = (p) => desktop.verifyPin(p);
 const CLAUDE_EXTENSION_URL = 'https://github.com/thirueditor82-cmyk/app/releases/download/desktop-latest/StudyBuddy-Claude.mcpb';
@@ -211,6 +212,9 @@ export async function renderSettings(view) {
       h('p', { class: 'pre' }, t('dg_claude_steps')),
       h('a', { class: 'btn btn-secondary', href: CLAUDE_EXTENSION_URL, target: '_blank', rel: 'noopener' }, icon('attach'), h('span', {}, t('dg_claude_download')))) : null));
 
+  // Account & cloud backup
+  if (cloud.isConfigured()) body.append(sectionLabel(t('section_account')), accountCard(f.hasPin));
+
   // Privacy
   body.append(sectionLabel(t('privacy_data')), card(h('p', { class: 'muted' }, t('dg_privacy_body')),
     button(t('delete_all_data'), async () => {
@@ -218,12 +222,92 @@ export async function renderSettings(view) {
       if (f.hasPin && !(await askPin(verifyPin))) return;
       await desktop.resetAll();
       store.resetAll();
+      cloud.forgetLocal();   // signs this device out; a cloud backup stays until you delete it
       location.hash = '';
       location.reload();
     }, { kind: 'danger', icon: 'trash' })));
 
   // About
   body.append(sectionLabel(t('about')), card(h('p', { class: 'muted pre' }, t('about_body', desktop.version || '1.0.0')), updateRow()));
+}
+
+// ---------------------------------------------------------------- account & backup
+const when = (ms) => new Date(ms).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' });
+
+/** Turns a cloud.js error code into a friendly sentence. */
+function cloudError(e) {
+  return { wrong: t('acct_wrong'), exists: t('acct_exists'), bad_input: t('acct_bad_input'),
+    not_configured: t('error_not_configured') }[e?.code] ?? (navigator.onLine ? t('backup_failed') : t('error_offline'));
+}
+
+/** Runs `fn` with the button disabled, shows a toast on failure. */
+async function busy(btn, fn) {
+  btn.disabled = true;
+  try { await fn(); } catch (e) { toast(cloudError(e)); } finally { btn.disabled = false; }
+}
+
+function accountCard(hasPin) {
+  const acct = cloud.account();
+  if (!acct.signedIn) {
+    return card(h('div', { class: 'row' }, h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, t('acct_signed_out')),
+      h('div', { class: 'row-sub' }, t('acct_body')))),
+    h('div', { class: 'row-actions' }, button(t('acct_sign_in'), signInDialog, { kind: 'primary' })));
+  }
+  const p = cloud.prefs();
+  const backupBtn = button(t('backup_now'), () => busy(backupBtn, async () => { await cloud.backupNow(store.get()); toast(t('backup_done')); render(); }), { kind: 'primary', icon: 'refresh' });
+  const restoreBtn = button(t('backup_restore'), () => busy(restoreBtn, () => restore(hasPin)), { kind: 'secondary' });
+  const deleteBtn = button(t('backup_delete'), () => busy(deleteBtn, async () => {
+    if (!(await confirmDialog(t('backup_delete'), t('backup_delete_confirm'), t('delete'), { danger: true }))) return;
+    await cloud.deleteBackup(); toast(t('backup_delete') + ' ✓'); render();
+  }), { kind: 'text' });
+  return card(
+    h('div', { class: 'row' }, h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, t('acct_signed_in_as', acct.email)),
+      h('div', { class: 'row-sub' }, p.lastBackupAt ? t('backup_last', when(p.lastBackupAt)) : t('backup_never'))),
+    button(t('acct_sign_out'), async () => { await cloud.signOut(); render(); }, { kind: 'text' })),
+    switchRow(t('backup_auto'), null, p.autoBackup, (on) => { cloud.setPrefs({ autoBackup: on }); render(); }),
+    h('div', { class: 'row-actions' }, backupBtn, restoreBtn, deleteBtn),
+    h('p', { class: 'muted small' }, t('acct_body')));
+}
+
+async function restore(hasPin) {
+  const b = await cloud.fetchBackup();
+  if (!b) { toast(t('backup_none')); return; }
+  if (!(await confirmDialog(t('backup_restore'), t('backup_restore_confirm', when(Date.parse(b.updatedAt))), t('backup_restore'), { danger: true }))) return;
+  if (hasPin && !(await askPin(verifyPin))) return;
+  store.update((d) => { cloud.restoreInto(d, b.data, store.newId); });
+  const d = store.get();
+  setLang(d.language); desktop.setLanguage?.(d.language); applyTheme(d.theme);
+  toast(t('backup_restored'));
+  render();
+}
+
+function signInDialog() {
+  const email = h('input', { class: 'input', type: 'email', autocomplete: 'email', placeholder: t('acct_email'), 'aria-label': t('acct_email') });
+  const pass = h('input', { class: 'input', type: 'password', autocomplete: 'current-password', placeholder: t('acct_password'), 'aria-label': t('acct_password') });
+  const msg = h('p', { class: 'muted small', role: 'status' });
+  const go = (fn) => async (close) => {
+    msg.textContent = '';
+    try {
+      const r = await fn(email.value, pass.value);
+      if (r?.confirmEmail) { msg.textContent = t('acct_check_email', email.value.trim()); return; }
+      close();
+      // Back up right away when this device has data and the account has none yet.
+      try { if (!(await cloud.fetchBackup())) await cloud.backupNow(store.get()); } catch { /* later */ }
+      render();
+    } catch (e) {
+      msg.textContent = e.code === 'confirm_email' ? t('acct_check_email', email.value.trim()) : cloudError(e);
+    }
+  };
+  dialog({
+    title: t('section_account'),
+    body: h('div', { class: 'stack' }, h('p', { class: 'muted small' }, t('acct_body')), email, pass, msg),
+    actions: [
+      { text: t('cancel'), onClick: (close) => close() },
+      { text: t('acct_create'), onClick: go(cloud.signUp) },
+      { text: t('acct_sign_in'), kind: 'primary', onClick: go(cloud.signIn) },
+    ],
+  });
+  setTimeout(() => email.focus(), 30);
 }
 
 /** Update status and a "Check for updates" button (installed app only). */
@@ -283,6 +367,11 @@ export function startBackgroundJobs() {
     if (store.get().onboarded && document.visibilityState === 'visible' && document.hasFocus() && Date.now() - lastInput < 5 * 60_000) store.addStudySeconds(TICK_SEC);
     checkReminder();
   }, TICK_SEC * 1000);
+
+  // Daily cloud backup while signed in (checked now and every hour).
+  const autoBackup = () => cloud.autoBackupIfDue(store.get);
+  setTimeout(autoBackup, 20_000);
+  setInterval(autoBackup, 3600_000);
 
   setInterval(() => {
     if (pomo.running && pomoLeft() === 0) pomoFinish(true);

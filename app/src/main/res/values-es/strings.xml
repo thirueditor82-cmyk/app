@@ -176,7 +176,7 @@
     <string name="file_not_supported">Elige una foto o un PDF (hasta 15 MB)</string>
     <string name="default_photo_prompt">Ayúdame con lo que hay en esta foto, por favor.</string>
     <string name="default_pdf_prompt">Ayúdame a entender este documento, por favor.</string>
-    <string name="error_not_configured">Buddy aún no está conectado. Añade el google-services.json de tu proyecto de Firebase (con Firebase AI Logic activado) y vuelve a compilar la app.</string>
+    <string name="error_not_configured">Buddy aún no está conectado. Añade los secretos de Supabase (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, GEMINI_API_KEY) en GitHub y vuelve a compilar la app.</string>
     <string name="error_blocked">Buddy no puede ayudar con eso. ¡Probemos con otra pregunta!</string>
     <string name="camera_hint">Encaja el problema o la página dentro de la pantalla</string>
     <string name="camera_error">La cámara no pudo iniciarse. Inténtalo de nuevo.</string>
@@ -304,7 +304,7 @@
     <string name="info_boot_title">Se reinicia tras reiniciar el teléfono</string>
     <string name="info_boot_body">Si Focus Guard estaba activo, vuelve a empezar cuando el teléfono se reinicia para que los límites sigan funcionando.</string>
     <string name="info_privacy_title">Tus datos se quedan en tu teléfono</string>
-    <string name="info_privacy_body">El uso de apps, los límites, chats, tarjetas y planes se guardan solo en este teléfono. Los datos de uso nunca se suben ni se comparten. Solo tus preguntas a Buddy se envían a la IA Gemini de Google para obtener una respuesta.</string>
+    <string name="info_privacy_body">El uso de apps y los límites se guardan solo en este teléfono y nunca se suben ni se comparten. Tus preguntas a Buddy se envían a la IA Gemini de Google para obtener una respuesta. Los chats y planes solo salen del teléfono si inicias sesión y haces una copia.</string>
     <string name="info_control_title">Tú tienes el control</string>
     <string name="info_control_body">Puedes cambiar los límites, pausar Focus Guard o quitar permisos en Ajustes de Android cuando quieras. Un padre o madre puede poner un PIN de 4 dígitos para que los límites no se cambien sin su permiso.</string>
     <string name="report_needs_usage">Permite el acceso al uso en Focus Guard para ver aquí tu tiempo de pantalla.</string>
@@ -313,7 +313,7 @@
     <string name="pin_explainer">El PIN parental se necesita para desactivar Focus Guard, suavizar límites o desbloquear una app antes de tiempo.</string>
     <string name="change_pin">Cambiar PIN</string>
     <string name="remove_pin">Quitar PIN</string>
-    <string name="privacy_body">Tus chats, tarjetas, cuestionarios, planes y datos de uso del teléfono se guardan solo en este teléfono. Los datos de uso nunca se suben. Cuando le preguntas algo a Buddy, tu mensaje (y cualquier foto o PDF adjunto) se envía a la IA Gemini de Google a través de Firebase para crear la respuesta.</string>
+    <string name="privacy_body">Tus chats, tarjetas, cuestionarios, planes y datos de uso del teléfono se guardan en este teléfono. Los datos de uso nunca se suben. Cuando le preguntas algo a Buddy, tu mensaje (y cualquier foto o PDF adjunto) pasa por el servidor de Study Buddy en Supabase hasta la IA Gemini de Google para crear la respuesta. Si inicias sesión y haces una copia, tus chats, tarjetas, exámenes y planes también se guardan en tu cuenta.</string>
     <string name="delete_all_confirm">Esto borra todos los chats, tarjetas, cuestionarios, planes, límites y ajustes de este teléfono. No se puede deshacer.</string>
     <string name="about_body">Study Buddy %1$s\nUn compañero de estudio con IA. Las respuestas las crea la IA y a veces pueden fallar, así que comprueba los datos importantes.</string>
     <string-array name="tips_memory">
@@ -346,4 +346,30 @@
     </string-array>
     <string name="onb_pin_title">Crea un PIN parental</string>
     <string name="onb_pin_body">Este PIN de 4 dígitos protege Focus Guard. Se necesita para desactivarlo, suavizar límites o desbloquear una app antes de tiempo. Debe elegirlo un padre o madre y mantenerlo en secreto.</string>
+    <string name="section_account">Cuenta y copia de seguridad</string>
+    <string name="acct_body">Inicia sesión para guardar una copia de tus chats, tarjetas, exámenes y planes, y recuperarlos en otro teléfono u ordenador. Los datos de uso de apps y de Focus Guard nunca se copian.</string>
+    <string name="acct_signed_out">Sin iniciar sesión</string>
+    <string name="acct_signed_in_as">Sesión iniciada como %1$s</string>
+    <string name="acct_sign_in">Iniciar sesión</string>
+    <string name="acct_create">Crear cuenta</string>
+    <string name="acct_sign_out">Cerrar sesión</string>
+    <string name="acct_email">Correo electrónico</string>
+    <string name="acct_password">Contraseña (mínimo 8 caracteres)</string>
+    <string name="acct_check_email">Cuenta creada. Abre el enlace que enviamos a %1$s y luego inicia sesión.</string>
+    <string name="acct_wrong">El correo o la contraseña no son correctos.</string>
+    <string name="acct_exists">Ya existe una cuenta con este correo. Prueba a iniciar sesión.</string>
+    <string name="acct_bad_input">Escribe un correo válido y una contraseña de al menos 8 caracteres.</string>
+    <string name="backup_now">Copiar ahora</string>
+    <string name="backup_restore">Restaurar</string>
+    <string name="backup_last">Última copia: %1$s</string>
+    <string name="backup_never">Aún sin copia</string>
+    <string name="backup_done">Copia guardada ✓</string>
+    <string name="backup_none">Todavía no hay ninguna copia en esta cuenta.</string>
+    <string name="backup_restore_confirm">¿Reemplazar los chats, tarjetas, exámenes y planes de este dispositivo con la copia del %1$s?</string>
+    <string name="backup_restored">Restaurado ✓</string>
+    <string name="backup_failed">No se pudo conectar con tu cuenta. Revisa tu internet e inténtalo de nuevo.</string>
+    <string name="backup_auto">Copiar automáticamente cada día</string>
+    <string name="backup_delete">Borrar copia en la nube</string>
+    <string name="backup_delete_confirm">¿Borrar la copia guardada en tu cuenta? Los datos de este dispositivo se conservan.</string>
+    <string name="error_limit">¡Hoy le has preguntado mucho a Buddy! El límite diario se reinicia mañana.</string>
 </resources>

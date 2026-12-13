@@ -176,7 +176,7 @@
     <string name="file_not_supported">ஒரு புகைப்படம் அல்லது PDF-ஐத் தேர்ந்தெடுக்கவும் (15 MB வரை)</string>
     <string name="default_photo_prompt">இந்தப் புகைப்படத்தில் உள்ளதைப் புரிந்துகொள்ள உதவுங்கள்.</string>
     <string name="default_pdf_prompt">இந்த ஆவணத்தைப் புரிந்துகொள்ள உதவுங்கள்.</string>
-    <string name="error_not_configured">Buddy இன்னும் இணைக்கப்படவில்லை. உங்கள் Firebase திட்டத்தின் google-services.json-ஐ (Firebase AI Logic இயக்கி) சேர்த்து, ஆப்பை மீண்டும் உருவாக்குங்கள்.</string>
+    <string name="error_not_configured">Buddy இன்னும் இணைக்கப்படவில்லை. GitHub-இல் Supabase ரகசியங்களை (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, GEMINI_API_KEY) சேர்த்து ஆப்பை மீண்டும் உருவாக்குங்கள்.</string>
     <string name="error_blocked">இதற்கு Buddy-யால் உதவ முடியாது. வேறு கேள்வியைக் கேட்டுப் பார்ப்போம்!</string>
     <string name="camera_hint">கேள்வியையோ பக்கத்தையோ திரைக்குள் வையுங்கள்</string>
     <string name="camera_error">கேமரா தொடங்கவில்லை. மீண்டும் முயலுங்கள்.</string>
@@ -304,7 +304,7 @@
     <string name="info_boot_title">மறுதொடக்கத்துக்குப் பின் மீண்டும் தொடங்கும்</string>
     <string name="info_boot_body">Focus Guard இயங்கிக்கொண்டிருந்தால், போன் மறுதொடக்கம் ஆனதும் அது மீண்டும் தொடங்கும். இதனால் வரம்புகள் தொடர்ந்து வேலை செய்யும்.</string>
     <string name="info_privacy_title">உங்கள் தரவு உங்கள் போனிலேயே இருக்கும்</string>
-    <string name="info_privacy_body">ஆப் பயன்பாடு, வரம்புகள், உரையாடல்கள், ஃபிளாஷ்கார்டுகள், திட்டங்கள் இந்த போனில் மட்டுமே சேமிக்கப்படும். பயன்பாட்டுத் தரவு ஒருபோதும் பதிவேற்றப்படுவதோ பகிரப்படுவதோ இல்லை. பதில் பெற, Buddy-யிடம் நீங்கள் கேட்கும் கேள்விகள் மட்டும் Google-இன் Gemini AI-க்கு அனுப்பப்படும்.</string>
+    <string name="info_privacy_body">ஆப் பயன்பாடும் வரம்புகளும் இந்த ஃபோனில் மட்டுமே சேமிக்கப்படும், ஒருபோதும் பதிவேற்றப்படவோ பகிரப்படவோ மாட்டாது. Buddy-யிடம் கேட்கும் கேள்விகள் பதிலுக்காக Google-இன் Gemini AI-க்கு அனுப்பப்படும். நீங்கள் உள்நுழைந்து காப்புப்பிரதி எடுத்தால் மட்டுமே உரையாடல்களும் திட்டங்களும் ஃபோனை விட்டு வெளியேறும்.</string>
     <string name="info_control_title">கட்டுப்பாடு உங்களிடம்</string>
     <string name="info_control_body">எப்போது வேண்டுமானாலும் வரம்புகளை மாற்றலாம், Focus Guard-ஐ நிறுத்தலாம், அல்லது Android அமைப்புகளில் அனுமதிகளை நீக்கலாம். பெற்றோர் 4 இலக்க PIN அமைத்தால், அவர்கள் இல்லாமல் வரம்புகளை மாற்ற முடியாது.</string>
     <string name="report_needs_usage">இங்கே திரை நேரத்தைப் பார்க்க Focus Guard-இல் பயன்பாட்டு அணுகலை அனுமதியுங்கள்.</string>
@@ -313,7 +313,7 @@
     <string name="pin_explainer">Focus Guard-ஐ அணைக்க, வரம்புகளைத் தளர்த்த, அல்லது ஒரு ஆப்பை முன்கூட்டியே திறக்க பெற்றோர் PIN தேவை.</string>
     <string name="change_pin">PIN-ஐ மாற்று</string>
     <string name="remove_pin">PIN-ஐ நீக்கு</string>
-    <string name="privacy_body">உங்கள் உரையாடல்கள், ஃபிளாஷ்கார்டுகள், வினாடி வினாக்கள், திட்டங்கள், போன் பயன்பாட்டுத் தரவு இந்த போனில் மட்டுமே சேமிக்கப்படும். பயன்பாட்டுத் தரவு ஒருபோதும் பதிவேற்றப்படாது. Buddy-யிடம் ஏதாவது கேட்கும்போது, உங்கள் செய்தி (இணைத்த புகைப்படம் அல்லது PDF உட்பட) பதிலை உருவாக்க Firebase வழியாக Google-இன் Gemini AI-க்கு அனுப்பப்படும்.</string>
+    <string name="privacy_body">உங்கள் உரையாடல்கள், ஃபிளாஷ்கார்டுகள், வினாடி வினாக்கள், திட்டங்கள், ஃபோன் பயன்பாட்டுத் தரவு இந்த ஃபோனில் சேமிக்கப்படும். பயன்பாட்டுத் தரவு ஒருபோதும் பதிவேற்றப்படாது. Buddy-யிடம் ஏதாவது கேட்கும்போது, உங்கள் செய்தி (இணைத்த புகைப்படம் அல்லது PDF உட்பட) Supabase-இல் உள்ள Study Buddy சர்வர் வழியாக Google-இன் Gemini AI-க்குச் சென்று பதில் உருவாகும். நீங்கள் உள்நுழைந்து காப்புப்பிரதி எடுத்தால், உரையாடல்கள், ஃபிளாஷ்கார்டுகள், தேர்வுகள், திட்டங்கள் உங்கள் கணக்கிலும் சேமிக்கப்படும்.</string>
     <string name="delete_all_confirm">இது இந்த போனிலிருந்து எல்லா உரையாடல்கள், ஃபிளாஷ்கார்டுகள், வினாடி வினாக்கள், திட்டங்கள், வரம்புகள், அமைப்புகளை அழிக்கும். இதைத் திரும்பப் பெற முடியாது.</string>
     <string name="about_body">Study Buddy %1$s\nஒரு நட்பான AI படிப்புத் தோழன். பதில்களை AI உருவாக்குகிறது, சில நேரம் தவறாக இருக்கலாம், எனவே முக்கிய விவரங்களைச் சரிபாருங்கள்.</string>
     <string-array name="tips_memory">
@@ -346,4 +346,30 @@
     </string-array>
     <string name="onb_pin_title">பெற்றோர் PIN அமையுங்கள்</string>
     <string name="onb_pin_body">இந்த 4 இலக்க PIN, Focus Guard-ஐப் பாதுகாக்கிறது. Focus Guard-ஐ அணைக்க, வரம்புகளைத் தளர்த்த, அல்லது ஒரு ஆப்பை முன்கூட்டியே திறக்க இது தேவை. பெற்றோர் இதைத் தேர்ந்தெடுத்து ரகசியமாக வைத்திருக்க வேண்டும்.</string>
+    <string name="section_account">கணக்கு &amp; காப்புப்பிரதி</string>
+    <string name="acct_body">உங்கள் உரையாடல்கள், ஃபிளாஷ்கார்டுகள், தேர்வுகள், திட்டங்களைக் காப்புப்பிரதி எடுத்து வேறு ஃபோன் அல்லது கணினியில் மீட்டெடுக்க உள்நுழையுங்கள். ஆப் பயன்பாடு மற்றும் Focus Guard தரவு ஒருபோதும் காப்புப்பிரதி எடுக்கப்படாது.</string>
+    <string name="acct_signed_out">உள்நுழையவில்லை</string>
+    <string name="acct_signed_in_as">%1$s ஆக உள்நுழைந்துள்ளீர்கள்</string>
+    <string name="acct_sign_in">உள்நுழை</string>
+    <string name="acct_create">கணக்கை உருவாக்கு</string>
+    <string name="acct_sign_out">வெளியேறு</string>
+    <string name="acct_email">மின்னஞ்சல்</string>
+    <string name="acct_password">கடவுச்சொல் (குறைந்தது 8 எழுத்துகள்)</string>
+    <string name="acct_check_email">கணக்கு உருவாக்கப்பட்டது. %1$s-க்கு அனுப்பிய இணைப்பைத் திறந்து, பின் உள்நுழையுங்கள்.</string>
+    <string name="acct_wrong">அந்த மின்னஞ்சல் அல்லது கடவுச்சொல் சரியில்லை.</string>
+    <string name="acct_exists">இந்த மின்னஞ்சலுடன் ஏற்கனவே ஒரு கணக்கு உள்ளது. உள்நுழைய முயலுங்கள்.</string>
+    <string name="acct_bad_input">சரியான மின்னஞ்சலும் குறைந்தது 8 எழுத்துகள் கொண்ட கடவுச்சொல்லும் உள்ளிடுங்கள்.</string>
+    <string name="backup_now">இப்போது காப்புப்பிரதி</string>
+    <string name="backup_restore">மீட்டெடு</string>
+    <string name="backup_last">கடைசி காப்புப்பிரதி: %1$s</string>
+    <string name="backup_never">இன்னும் காப்புப்பிரதி இல்லை</string>
+    <string name="backup_done">காப்புப்பிரதி எடுக்கப்பட்டது ✓</string>
+    <string name="backup_none">இந்தக் கணக்கில் இன்னும் காப்புப்பிரதி இல்லை.</string>
+    <string name="backup_restore_confirm">இந்தச் சாதனத்தின் உரையாடல்கள், ஃபிளாஷ்கார்டுகள், தேர்வுகள், திட்டங்களை %1$s காப்புப்பிரதியால் மாற்றவா?</string>
+    <string name="backup_restored">மீட்டெடுக்கப்பட்டது ✓</string>
+    <string name="backup_failed">உங்கள் கணக்கை அணுக முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயலுங்கள்.</string>
+    <string name="backup_auto">ஒவ்வொரு நாளும் தானாகக் காப்புப்பிரதி</string>
+    <string name="backup_delete">கிளவுட் காப்புப்பிரதியை நீக்கு</string>
+    <string name="backup_delete_confirm">உங்கள் கணக்கில் உள்ள காப்புப்பிரதியை நீக்கவா? இந்தச் சாதனத்தில் உள்ள தரவு அப்படியே இருக்கும்.</string>
+    <string name="error_limit">இன்று Buddy-யிடம் நிறைய கேட்டுவிட்டீர்கள்! தினசரி வரம்பு நாளை மீண்டும் தொடங்கும்.</string>
 </resources>
