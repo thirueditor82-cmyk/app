@@ -38,11 +38,11 @@ function renderOnboarding() {
   const d = store.get();
   const wrap = h('div', { class: 'onboarding' });
   root.append(wrap);
-  const logo = h('div', { class: 'brand' }, h('span', { class: 'logo' }, icon('book')), h('span', { class: 'brand-name' }, t('app_name')));
+  const logo = h('div', { class: 'brand' }, h('img', { class: 'logo', src: 'img/mascot.png', alt: '' }), h('span', { class: 'brand-name' }, t('app_name')));
 
   if (onbStep === 'intro') {
     const items = [['chat', 'intro1_title', 'intro1_body'], ['tools', 'intro2_title', 'intro2_body'], ['shield', 'intro3_title', 'dg_how_title']];
-    wrap.append(logo, h('div', { class: 'intro-grid' }, items.map(([ic, ti, bo], i) => h('div', { class: 'intro-card' },
+    wrap.append(h('img', { class: 'full-logo', src: 'img/logo.png', alt: t('app_name') }), h('div', { class: 'intro-grid' }, items.map(([ic, ti, bo], i) => h('div', { class: 'intro-card' },
       h('div', { class: 'illus' }, icon(ic)), h('h2', {}, t(ti)), h('p', { class: 'muted' }, i === 2 ? t('dg_focus_off_sub') : t(bo))))),
     button(t('get_started'), () => { onbStep = 'language'; render(); }, { kind: 'primary big' }));
   } else if (onbStep === 'language') {
@@ -139,7 +139,7 @@ function sidebar(page, arg) {
   sidebarStatus = h('a', { class: 'focus-pill', href: '#/focus' });
   renderSidebarStatus();
   return h('aside', { class: 'sidebar' },
-    h('div', { class: 'brand' }, h('span', { class: 'logo' }, icon('book')), h('span', { class: 'brand-name' }, t('app_name'))),
+    h('div', { class: 'brand' }, h('img', { class: 'logo', src: 'img/mascot.png', alt: '' }), h('span', { class: 'brand-name' }, t('app_name'))),
     button(t('new_chat'), () => { location.hash = '#/chat'; render(); }, { kind: 'primary', icon: 'plus' }),
     h('nav', { class: 'nav' },
       nav('#/chat', 'chat', t('chat_history'), page === 'chat' || !page),
@@ -203,7 +203,7 @@ function renderChat(view, convId) {
     messagesEl.replaceChildren();
     if (!c) {
       messagesEl.append(h('div', { class: 'empty-chat' },
-        h('div', { class: 'logo big' }, icon('book')),
+        h('img', { class: 'mascot-hero', src: 'img/mascot.png', alt: '' }),
         h('h1', {}, `${greeting()}${d.profile.name ? ', ' + d.profile.name : ''}`),
         h('p', { class: 'muted' }, t('what_to_study')),
         h('div', { class: 'suggestions' }, [['sugg_explain_title', 'sugg_explain_example'], ['sugg_quiz_title', 'sugg_quiz_example'],
@@ -232,7 +232,7 @@ function renderChat(view, convId) {
     if (m.user) {
       return h('div', { class: 'msg user' }, m.attachment ? h('div', { class: 'msg-attach' }, icon('attach'), m.attachment) : null, h('div', { class: 'bubble' }, m.text));
     }
-    return h('div', { class: 'msg buddy' }, h('div', { class: 'avatar' }, icon('book')),
+    return h('div', { class: 'msg buddy' }, h('img', { class: 'avatar mascot', src: 'img/mascot.png', alt: '' }),
       h('div', { class: 'buddy-body' }, h('div', { class: 'md', html: renderMarkdown(m.text) }),
         m.streaming ? null : h('div', { class: 'msg-actions' }, iconButton('copy', () => { navigator.clipboard.writeText(m.text); toast(t('copy') + ' ✓'); }, t('copy')))));
   }

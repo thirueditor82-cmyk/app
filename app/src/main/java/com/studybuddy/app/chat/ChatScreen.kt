@@ -205,7 +205,7 @@ private fun HomeContent(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
         ) {
-            LogoTile(64.dp)
+            LogoTile(120.dp, tile = false)
             Spacer(Modifier.height(20.dp))
             Text(
                 if (name.isBlank()) stringResource(greetingRes) else stringResource(greetingRes) + ", " + name,

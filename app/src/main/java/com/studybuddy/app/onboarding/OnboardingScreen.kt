@@ -12,6 +12,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -129,7 +134,7 @@ private fun IntroPages(onDone: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Illustration(p.icon)
+                if (page == 0) FullLogo() else Illustration(p.icon)
                 Spacer(Modifier.height(40.dp))
                 Text(
                     stringResource(p.title), style = MaterialTheme.typography.headlineMedium,
@@ -158,6 +163,16 @@ private fun IntroPages(onDone: () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         )
     }
+}
+
+/** The full Study Buddy logo (mascot + name) on a white card, so it reads in dark mode too. */
+@Composable
+private fun FullLogo() {
+    Image(
+        painterResource(R.drawable.logo_full), contentDescription = stringResource(R.string.app_name),
+        modifier = Modifier.height(260.dp).clip(RoundedCornerShape(28.dp)).background(Color.White).padding(18.dp),
+        contentScale = ContentScale.Fit,
+    )
 }
 
 /** Calm "illustration": an icon on layered soft circles. */

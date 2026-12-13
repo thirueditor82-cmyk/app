@@ -8,6 +8,10 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -69,19 +73,24 @@ fun Modifier.pressScale(interaction: MutableInteractionSource): Modifier = compo
     graphicsLayer { scaleX = scale; scaleY = scale }
 }
 
-/** The Study Buddy logo: an open book in a rounded sage-green tile. */
+/** The Study Buddy logo: the graduate robot mascot. Small sizes sit on a white rounded tile. */
 @Composable
-fun LogoTile(size: Dp = 56.dp, modifier: Modifier = Modifier) {
+fun LogoTile(size: Dp = 56.dp, modifier: Modifier = Modifier, tile: Boolean = true) {
+    if (!tile) {
+        Image(painterResource(R.drawable.logo_mascot), contentDescription = null, modifier = modifier.size(size), contentScale = ContentScale.Fit)
+        return
+    }
     Box(
         modifier
             .size(size)
             .clip(RoundedCornerShape(size * 0.3f))
-            .background(SbTheme.colors.accent),
+            .background(Color.White)
+            .border(1.dp, SbTheme.colors.border, RoundedCornerShape(size * 0.3f)),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            painterResource(R.drawable.ic_book_logo), contentDescription = null,
-            tint = Color.White, modifier = Modifier.size(size * 0.6f),
+        Image(
+            painterResource(R.drawable.logo_mascot), contentDescription = null,
+            modifier = Modifier.fillMaxSize().padding(size * 0.08f), contentScale = ContentScale.Fit,
         )
     }
 }

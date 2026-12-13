@@ -84,6 +84,7 @@ await build({
 for (const f of ['index.html', 'lock.html', 'styles.css']) {
   fs.copyFileSync(path.join(here, 'src', 'renderer', f), path.join(dist, 'renderer', f));
 }
+fs.cpSync(path.join(here, 'src', 'renderer', 'img'), path.join(dist, 'renderer', 'img'), { recursive: true });
 for (const f of ['lora.ttf', 'inter.ttf']) {
   fs.copyFileSync(path.join(androidRes, 'font', f), path.join(dist, 'renderer', 'fonts', f));
 }
