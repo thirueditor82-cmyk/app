@@ -3,7 +3,7 @@ package com.studybuddy.app.core.di
 import android.content.Context
 import androidx.room.Room
 import com.studybuddy.app.ai.AiService
-import com.studybuddy.app.ai.FirebaseAiService
+import com.studybuddy.app.ai.SupabaseAiService
 import com.studybuddy.app.core.data.db.AppDatabase
 import dagger.Binds
 import dagger.Module
@@ -36,6 +36,7 @@ object AppModule {
     @Provides fun plannerDao(db: AppDatabase) = db.plannerDao()
     @Provides fun studyDao(db: AppDatabase) = db.studyDao()
     @Provides fun appLimitDao(db: AppDatabase) = db.appLimitDao()
+    @Provides fun backupDao(db: AppDatabase) = db.backupDao()
 
     @Provides @Singleton @ApplicationScope
     fun appScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -45,5 +46,5 @@ object AppModule {
 @InstallIn(SingletonComponent::class)
 abstract class AiModule {
     @Binds @Singleton
-    abstract fun aiService(impl: FirebaseAiService): AiService
+    abstract fun aiService(impl: SupabaseAiService): AiService
 }

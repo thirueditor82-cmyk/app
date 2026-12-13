@@ -4,7 +4,17 @@ import android.content.Context
 import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import android.widget.Toast
 import com.studybuddy.app.MainActivity
+import com.studybuddy.app.R
+import com.studybuddy.app.cloud.Account
+import com.studybuddy.app.cloud.BackupPrefs
+import com.studybuddy.app.cloud.BackupRepository
+import com.studybuddy.app.cloud.BackupScheduler
+import com.studybuddy.app.cloud.CloudAuth
+import com.studybuddy.app.cloud.CloudBackup
+import com.studybuddy.app.cloud.CloudException
+import com.studybuddy.app.cloud.SupabaseConfig
 import com.studybuddy.app.core.data.db.AppDatabase
 import com.studybuddy.app.core.data.db.StudyDao
 import com.studybuddy.app.core.data.prefs.FocusSettings
@@ -18,6 +28,7 @@ import com.studybuddy.app.ui.theme.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -34,6 +45,8 @@ class SettingsViewModel @Inject constructor(
     private val pins: PinRepository,
     private val controller: FocusGuardController,
     private val db: AppDatabase,
+    private val auth: CloudAuth,
+    private val backups: BackupRepository,
     studyDao: StudyDao,
 ) : ViewModel() {
     val user: StateFlow<UserSettings> = settings.user.stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings())
@@ -68,8 +81,69 @@ class SettingsViewModel @Inject constructor(
     fun setPin(pin: String) = viewModelScope.launch { pins.set(pin) }
     fun clearPin() = viewModelScope.launch { pins.clear() }
 
+    // ---------------------------------------------------------------- account & cloud backup
+    val cloudConfigured: Boolean = SupabaseConfig.isConfigured
+    val account: StateFlow<Account> = auth.account
+    val backupPrefs: StateFlow<BackupPrefs> = backups.prefs
+    private val _busy = MutableStateFlow(false)
+    val busy: StateFlow<Boolean> = _busy
+
+    private fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
+
+    /** A friendly sentence for a failed cloud call. */
+    fun cloudMessage(e: Throwable, email: String = ""): String = when ((e as? CloudException)?.code) {
+        "wrong" -> context.getString(R.string.acct_wrong)
+        "exists" -> context.getString(R.string.acct_exists)
+        "bad_input" -> context.getString(R.string.acct_bad_input)
+        "confirm_email" -> context.getString(R.string.acct_check_email, email.trim())
+        "not_configured" -> context.getString(R.string.error_not_configured)
+        else -> context.getString(R.string.backup_failed)
+    }
+
+    /** Runs a cloud action with the busy flag set; failures become a toast. */
+    private fun cloud(action: suspend () -> Unit) = viewModelScope.launch {
+        if (_busy.value) return@launch
+        _busy.value = true
+        try { action() } catch (e: Exception) { toast(cloudMessage(e)) } finally { _busy.value = false }
+    }
+
+    /**
+     * Signs in (or creates an account). [onResult] gets null when done, or a message to show in the
+     * dialog (wrong password, "check your email", ...).
+     */
+    fun signIn(email: String, password: String, create: Boolean, onResult: (String?) -> Unit) = viewModelScope.launch {
+        _busy.value = true
+        try {
+            if (create && auth.signUp(email, password)) { onResult(context.getString(R.string.acct_check_email, email.trim())); return@launch }
+            if (!create) auth.signIn(email, password)
+            onResult(null)
+            BackupScheduler.sync(context, backups.prefs.value.autoBackup)
+            // First sign-in on this phone: back up right away if the account has no backup yet.
+            runCatching { if (backups.fetch() == null) backups.backupNow() }
+        } catch (e: Exception) {
+            onResult(cloudMessage(e, email))
+        } finally {
+            _busy.value = false
+        }
+    }
+
+    fun signOut() = viewModelScope.launch { auth.signOut(); BackupScheduler.sync(context, false) }
+    fun setAutoBackup(on: Boolean) = backups.setAutoBackup(on)
+    fun backupNow() = cloud { backups.backupNow(); toast(context.getString(R.string.backup_done)) }
+    fun deleteBackup() = cloud { backups.delete(); toast(context.getString(R.string.backup_delete) + " ✓") }
+
+    /** Fetches the backup; [onFound] asks the learner before anything is replaced. */
+    fun findBackup(onFound: (CloudBackup) -> Unit) = cloud {
+        val b = backups.fetch()
+        if (b == null) toast(context.getString(R.string.backup_none)) else onFound(b)
+    }
+
+    fun restore(b: CloudBackup) = cloud { backups.restore(b.data); toast(context.getString(R.string.backup_restored)) }
+
     /** "Delete all my data": wipes Room + preferences, stops Focus Guard and restarts onboarding. */
     fun deleteAllData() = viewModelScope.launch {
+        auth.forgetLocal()       // signs this phone out; a cloud backup stays until deleted
+        backups.forgetLocal()
         controller.stop()
         ReminderScheduler.cancel(context)
         withContext(Dispatchers.IO) { db.clearAllTables() }

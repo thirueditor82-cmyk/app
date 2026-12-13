@@ -152,3 +152,50 @@ interface AppLimitDao {
     @Query("DELETE FROM app_limits WHERE packageName = :pkg")
     suspend fun delete(pkg: String)
 }
+
+/** Reads and replaces everything that goes into a cloud backup (see cloud/BackupSnapshot.kt). */
+@Dao
+abstract class BackupDao {
+    @Query("SELECT * FROM conversations ORDER BY updatedAt DESC") abstract suspend fun conversations(): List<ConversationEntity>
+    @Query("SELECT * FROM messages ORDER BY createdAt, id") abstract suspend fun messages(): List<MessageEntity>
+    @Query("SELECT * FROM flashcard_decks ORDER BY createdAt") abstract suspend fun decks(): List<FlashcardDeckEntity>
+    @Query("SELECT * FROM flashcards ORDER BY id") abstract suspend fun cards(): List<FlashcardEntity>
+    @Query("SELECT * FROM exams ORDER BY date") abstract suspend fun exams(): List<ExamEntity>
+    @Query("SELECT * FROM plan_items ORDER BY date, id") abstract suspend fun plan(): List<PlanItemEntity>
+    @Query("SELECT COUNT(*) FROM quiz_results") abstract suspend fun quizCount(): Int
+
+    @Query("DELETE FROM messages") abstract suspend fun clearMessages()
+    @Query("DELETE FROM conversations") abstract suspend fun clearConversations()
+    @Query("DELETE FROM flashcards") abstract suspend fun clearCards()
+    @Query("DELETE FROM flashcard_decks") abstract suspend fun clearDecks()
+    @Query("DELETE FROM exams") abstract suspend fun clearExams()
+    @Query("DELETE FROM plan_items") abstract suspend fun clearPlan()
+
+    @Insert abstract suspend fun insertConversation(c: ConversationEntity): Long
+    @Insert abstract suspend fun insertMessages(m: List<MessageEntity>)
+    @Insert abstract suspend fun insertDeck(d: FlashcardDeckEntity): Long
+    @Insert abstract suspend fun insertCards(c: List<FlashcardEntity>)
+    @Insert abstract suspend fun insertExams(e: List<ExamEntity>)
+    @Insert abstract suspend fun insertPlan(p: List<PlanItemEntity>)
+
+    /** Replaces chats, flashcards, exams and plan in one go (all or nothing). */
+    @Transaction
+    open suspend fun replaceStudyData(
+        conversations: List<Pair<ConversationEntity, List<MessageEntity>>>,
+        decks: List<Pair<FlashcardDeckEntity, List<FlashcardEntity>>>,
+        exams: List<ExamEntity>,
+        plan: List<PlanItemEntity>,
+    ) {
+        clearMessages(); clearConversations(); clearCards(); clearDecks(); clearExams(); clearPlan()
+        for ((c, msgs) in conversations) {
+            val id = insertConversation(c)
+            insertMessages(msgs.map { it.copy(conversationId = id) })
+        }
+        for ((d, cards) in decks) {
+            val id = insertDeck(d)
+            insertCards(cards.map { it.copy(deckId = id) })
+        }
+        insertExams(exams)
+        insertPlan(plan)
+    }
+}

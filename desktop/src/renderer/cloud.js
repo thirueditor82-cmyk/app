@@ -91,7 +91,7 @@ async function renew(guest) {
     }
   }
   if (!guest) throw fail('signed_out');
-  setSession(await call('/auth/v1/signup', { method: 'POST', body: {} }));   // anonymous guest
+  setSession(await call('/auth/v1/signup', { method: 'POST', body: { data: {} } }));   // anonymous guest
   return session.access_token;
 }
 

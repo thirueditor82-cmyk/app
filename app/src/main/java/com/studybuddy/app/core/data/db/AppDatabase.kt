@@ -3,7 +3,10 @@ package com.studybuddy.app.core.data.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 
-/** Everything the app stores lives in this on-device database. Nothing is uploaded. */
+/**
+ * Everything the app stores lives in this on-device database. Only a backup of chats, flashcards,
+ * exams and the plan is uploaded, and only when the learner signs in (see cloud/). Usage never is.
+ */
 @Database(
     entities = [
         ConversationEntity::class, MessageEntity::class,
@@ -21,4 +24,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun plannerDao(): PlannerDao
     abstract fun studyDao(): StudyDao
     abstract fun appLimitDao(): AppLimitDao
+    abstract fun backupDao(): BackupDao
 }

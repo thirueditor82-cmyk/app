@@ -37,11 +37,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.studybuddy.app.BuildConfig
 import com.studybuddy.app.R
+import com.studybuddy.app.cloud.CloudBackup
 import com.studybuddy.app.core.util.Dates
 import com.studybuddy.app.focusguard.pin.PinDialog
 import com.studybuddy.app.focusguard.pin.SetPinDialog
@@ -60,7 +65,7 @@ import com.studybuddy.app.ui.components.SettingsSwitchRow
 import com.studybuddy.app.ui.theme.SbTheme
 import com.studybuddy.app.ui.theme.ThemeMode
 
-private enum class SettingsDialog { PROFILE, LANGUAGE, LEVEL, GOAL, BREAK, PIN_SET, PIN_MANAGE, PRIVACY, DELETE, ABOUT }
+private enum class SettingsDialog { PROFILE, LANGUAGE, LEVEL, GOAL, BREAK, PIN_SET, PIN_MANAGE, PRIVACY, DELETE, ABOUT, SIGN_IN, DELETE_BACKUP }
 
 /** Settings: profile card, then grouped cards (STUDY, APPEARANCE, FOCUS GUARD, MORE). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,6 +78,10 @@ fun SettingsScreen(navigator: Navigator, vm: SettingsViewModel = hiltViewModel()
     val streak by vm.streak.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<SettingsDialog?>(null) }
     var pinThen by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val account by vm.account.collectAsStateWithLifecycle()
+    val backupPrefs by vm.backupPrefs.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
+    var restoreCandidate by remember { mutableStateOf<CloudBackup?>(null) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     fun guarded(action: () -> Unit) { if (hasPin) pinThen = action else action() }
@@ -146,6 +155,36 @@ fun SettingsScreen(navigator: Navigator, vm: SettingsViewModel = hiltViewModel()
             )
         }
 
+        if (vm.cloudConfigured) {
+            SectionLabel(stringResource(R.string.section_account))
+            SbCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
+                if (!account.signedIn) {
+                    SettingsRow(stringResource(R.string.acct_sign_in), stringResource(R.string.acct_signed_out), onClick = { dialog = SettingsDialog.SIGN_IN })
+                } else {
+                    SettingsRow(stringResource(R.string.acct_signed_in_as, account.email))
+                    CardDivider()
+                    SettingsSwitchRow(stringResource(R.string.backup_auto), backupPrefs.autoBackup, onChange = vm::setAutoBackup)
+                    CardDivider()
+                    // "Back up now" with the time of the last backup on the right.
+                    SettingsRow(
+                        stringResource(R.string.backup_now),
+                        if (backupPrefs.lastBackupAt > 0) formatWhen(backupPrefs.lastBackupAt) else stringResource(R.string.backup_never),
+                        onClick = { if (!busy) vm.backupNow() },
+                    )
+                    CardDivider()
+                    SettingsRow(stringResource(R.string.backup_restore), onClick = { if (!busy) vm.findBackup { restoreCandidate = it } })
+                    CardDivider()
+                    SettingsRow(stringResource(R.string.backup_delete), onClick = { dialog = SettingsDialog.DELETE_BACKUP })
+                    CardDivider()
+                    SettingsRow(stringResource(R.string.acct_sign_out), onClick = vm::signOut)
+                }
+            }
+            Text(
+                stringResource(R.string.acct_body), style = MaterialTheme.typography.bodySmall, color = c.textMuted,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+            )
+        }
+
         SectionLabel(stringResource(R.string.section_more))
         SbCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
             SettingsSwitchRow(stringResource(R.string.study_reminders), user.remindersEnabled, onChange = { on ->
@@ -203,7 +242,26 @@ fun SettingsScreen(navigator: Navigator, vm: SettingsViewModel = hiltViewModel()
             text = { Text(stringResource(R.string.about_body, BuildConfig.VERSION_NAME), color = c.text) },
             confirmButton = { SbTextButton(stringResource(R.string.ok), { dialog = null }) },
         )
+        SettingsDialog.SIGN_IN -> SignInDialog(busy, onSubmit = vm::signIn, onDone = { dialog = null })
+        SettingsDialog.DELETE_BACKUP -> AlertDialog(
+            onDismissRequest = { dialog = null }, containerColor = c.surface,
+            title = { Text(stringResource(R.string.backup_delete)) },
+            text = { Text(stringResource(R.string.backup_delete_confirm), color = c.text) },
+            confirmButton = { SbTextButton(stringResource(R.string.delete), { vm.deleteBackup(); dialog = null }, color = c.error) },
+            dismissButton = { SbTextButton(stringResource(R.string.cancel), { dialog = null }) },
+        )
         null -> Unit
+    }
+
+    // Restoring replaces this phone's chats, flashcards, exams and plan: confirm, then the parent PIN.
+    restoreCandidate?.let { b ->
+        AlertDialog(
+            onDismissRequest = { restoreCandidate = null }, containerColor = c.surface,
+            title = { Text(stringResource(R.string.backup_restore)) },
+            text = { Text(stringResource(R.string.backup_restore_confirm, formatWhen(b.updatedAt.toEpochMilli())), color = c.text) },
+            confirmButton = { SbTextButton(stringResource(R.string.backup_restore), { restoreCandidate = null; guarded { vm.restore(b) } }, color = c.error) },
+            dismissButton = { SbTextButton(stringResource(R.string.cancel), { restoreCandidate = null }) },
+        )
     }
 
     pinThen?.let { action ->
@@ -252,5 +310,53 @@ private fun ProfileDialog(name: String, onSave: (String) -> Unit, onDismiss: () 
         },
         confirmButton = { SbTextButton(stringResource(R.string.save), { onSave(value) }) },
         dismissButton = { SbTextButton(stringResource(R.string.cancel), onDismiss) },
+    )
+}
+
+private fun formatWhen(millis: Long): String =
+    java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(millis))
+
+/** Email + password, with "Create account" and "Sign in". Messages (wrong password, check email) show inside. */
+@Composable
+private fun SignInDialog(
+    busy: Boolean,
+    onSubmit: (email: String, password: String, create: Boolean, onResult: (String?) -> Unit) -> Unit,
+    onDone: () -> Unit,
+) {
+    val c = SbTheme.colors
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var message by remember { mutableStateOf<String?>(null) }
+    fun submit(create: Boolean) {
+        message = null
+        onSubmit(email, password, create) { result -> if (result == null) onDone() else message = result }
+    }
+    AlertDialog(
+        onDismissRequest = onDone, containerColor = c.surface,
+        title = { Text(stringResource(R.string.section_account)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.acct_body), style = MaterialTheme.typography.bodySmall, color = c.textMuted)
+                OutlinedTextField(
+                    email, { email = it.take(120) }, singleLine = true, label = { Text(stringResource(R.string.acct_email)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                    colors = sbTextFieldColors(), modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+                OutlinedTextField(
+                    password, { password = it.take(72) }, singleLine = true, label = { Text(stringResource(R.string.acct_password)) },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    colors = sbTextFieldColors(), modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                )
+                message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = c.text, modifier = Modifier.padding(top = 8.dp)) }
+            }
+        },
+        confirmButton = { SbTextButton(stringResource(R.string.acct_sign_in), { if (!busy) submit(create = false) }) },
+        dismissButton = {
+            Row {
+                SbTextButton(stringResource(R.string.cancel), onDone, color = c.textMuted)
+                SbTextButton(stringResource(R.string.acct_create), { if (!busy) submit(create = true) })
+            }
+        },
     )
 }

@@ -13,12 +13,12 @@ sealed interface Attachment {
 /** One previous turn in a chat. */
 data class ChatTurn(val fromUser: Boolean, val text: String)
 
-/** Thrown when google-services.json is still the placeholder. */
-class AiNotConfiguredException : IllegalStateException("Firebase is not configured")
+/** Thrown when the app was built without the Supabase settings. */
+class AiNotConfiguredException : IllegalStateException("Supabase is not configured")
 
 /** Everything the app asks Gemini for goes through this interface (easy to fake in tests). */
 interface AiService {
-    /** True when a real Firebase project is connected. */
+    /** True when the app was built with a Supabase project. */
     fun isConfigured(): Boolean
 
     /** Streams Buddy's reply for a chat, word by word. */

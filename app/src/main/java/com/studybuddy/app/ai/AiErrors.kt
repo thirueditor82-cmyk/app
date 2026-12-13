@@ -3,23 +3,21 @@ package com.studybuddy.app.ai
 import android.content.Context
 import com.studybuddy.app.R
 import java.io.IOException
+import com.studybuddy.app.cloud.CloudException
+import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
 /** Turns any AI failure into a short, friendly message. */
 object AiErrors {
     fun message(context: Context, error: Throwable): String {
-        val text = (error.message ?: "") + " " + (error.cause?.message ?: "")
+        val code = (error as? AiException)?.code ?: (error as? CloudException)?.code
         return when {
-            error is AiNotConfiguredException -> context.getString(R.string.error_not_configured)
-            error is UnknownHostException || error is IOException ||
-                text.contains("Unable to resolve host", true) || text.contains("timeout", true) ->
-                context.getString(R.string.error_offline)
-            text.contains("quota", true) || text.contains("429") || text.contains("RESOURCE_EXHAUSTED") ->
-                context.getString(R.string.error_busy)
-            text.contains("API key", true) || text.contains("PERMISSION_DENIED") || text.contains("403") ->
-                context.getString(R.string.error_not_configured)
-            text.contains("SAFETY", true) || text.contains("blocked", true) ->
-                context.getString(R.string.error_blocked)
+            error is AiNotConfiguredException || code == "not_configured" -> context.getString(R.string.error_not_configured)
+            code == "limit" -> context.getString(R.string.error_limit)
+            code == "busy" -> context.getString(R.string.error_busy)
+            code == "blocked" -> context.getString(R.string.error_blocked)
+            code == "offline" || error is UnknownHostException || error is SocketTimeoutException ||
+                (error is IOException && error !is AiException) -> context.getString(R.string.error_offline)
             else -> context.getString(R.string.error_generic)
         }
     }
