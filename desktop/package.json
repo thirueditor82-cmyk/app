@@ -1,0 +1,69 @@
+{
+  "name": "study-buddy-desktop",
+  "productName": "Study Buddy",
+  "version": "1.0.0",
+  "description": "Study Buddy for Windows: a friendly AI study companion.",
+  "main": "main.js",
+  "author": "Study Buddy",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "bundle": "node build.mjs",
+    "start": "npm run bundle && electron .",
+    "test": "node --test test/*.test.*",
+    "dist": "npm run bundle && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.0"
+  },
+  "build": {
+    "appId": "com.studybuddy.desktop",
+    "productName": "Study Buddy",
+    "copyright": "Study Buddy",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "preload-lock.js",
+      "src/shared/focusRules.js",
+      "dist/renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Study Buddy",
+      "artifactName": "StudyBuddy-Setup.exe",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "StudyBuddy-Portable.exe"
+    }
+  }
+}

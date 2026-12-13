@@ -1,0 +1,72 @@
+# Builds the Windows app (installer + portable .exe) on a Windows runner and publishes it to the
+# release "desktop-latest". Add the Firebase *Web app* config as the repository secret
+# FIREBASE_WEB_CONFIG (the firebaseConfig object from the Firebase console) so Buddy can answer.
+name: Build Windows app
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - 'app/src/main/res/values*/strings.xml'
+      - 'app/src/main/res/font/**'
+      - 'app/src/main/java/**/SystemPrompt.kt'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - name: Unit tests
+        run: npm test
+      - name: Use Firebase web config if provided
+        env:
+          FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
+        run: |
+          if [ -n "$FIREBASE_WEB_CONFIG" ]; then
+            printf '%s' "$FIREBASE_WEB_CONFIG" > firebase-config.json
+            echo "Firebase web config added"
+          else
+            echo "::warning::FIREBASE_WEB_CONFIG secret not set: Buddy will show 'not connected'"
+          fi
+      - name: Set version
+        run: npm version "1.0.${{ github.run_number }}" --no-git-tag-version
+      - name: Build installer and portable app
+        env:
+          NODE_ENV: production
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StudyBuddy-Windows
+          path: |
+            desktop/release/StudyBuddy-Setup.exe
+            desktop/release/StudyBuddy-Portable.exe
+      # A fixed tag gives stable download links; it never becomes the repo's "latest" release,
+      # so the Android APK link keeps working.
+      - name: Publish to the desktop-latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-latest
+          name: Study Buddy for Windows (latest)
+          target_commitish: ${{ github.sha }}
+          make_latest: false
+          body: |
+            Study Buddy for Windows, build ${{ github.run_number }}.
+            - StudyBuddy-Setup.exe: installs Study Buddy for this Windows user (Start menu + desktop shortcut).
+            - StudyBuddy-Portable.exe: runs without installing.
+            Windows may show "Windows protected your PC" because the app isn't code-signed: click More info → Run anyway.
+          files: |
+            desktop/release/StudyBuddy-Setup.exe
+            desktop/release/StudyBuddy-Portable.exe

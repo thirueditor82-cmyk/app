@@ -1,0 +1,21 @@
+// Safe bridge between the app window and the main process (no Node access in the page).
+const { contextBridge, ipcRenderer } = require('electron');
+
+const call = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
+
+contextBridge.exposeInMainWorld('desktop', {
+  isDesktop: true,
+  version: ipcRenderer.sendSync('app:version'),
+  getFocus: call('focus:get'),
+  setFocus: call('focus:set'),
+  setPin: call('pin:set'),
+  clearPin: call('pin:clear'),
+  verifyPin: call('pin:verify'),
+  notify: call('notify'),
+  quit: call('app:quit'),
+  resetAll: call('app:resetAll'),
+  setLanguage: call('app:setLanguage'),
+  setLabels: call('app:labels'),
+  onQuitRequest: (cb) => ipcRenderer.on('quit-request', () => cb()),
+  onFocusChanged: (cb) => ipcRenderer.on('focus-changed', () => cb()),
+});

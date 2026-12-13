@@ -1,0 +1,289 @@
+// Focus Guard, Reports and Settings pages, plus app-wide jobs (theme, study-time tracking,
+// Pomodoro timer, daily reminder, PIN-protected quit).
+import * as store from './store.js';
+import { t, setLang, getLang, LANGUAGES } from './i18n.js';
+import { h, icon, button, chip, chipRow, switchRow, card, sectionLabel, toast, dialog, confirmDialog, askPin, askNewPin, minutesLabel, prettyDate } from './ui.js';
+import { desktop } from './bridge.js';
+import { todayIso, isoFromDay, dayNumber, streak } from '../shared/logic.mjs';
+import { LEVELS, render, renderSidebarStatus } from './app.js';
+
+const verifyPin = (p) => desktop.verifyPin(p);
+
+function page(view, titleKey) {
+  const body = h('div', { class: 'page-body' });
+  view.append(h('div', { class: 'page narrow' }, h('div', { class: 'page-header' }, h('h2', { class: 'page-title' }, t(titleKey))), body));
+  return body;
+}
+
+// ---------------------------------------------------------------- Focus Guard
+export async function renderFocus(view) {
+  const body = page(view, 'focus_guard');
+  const f = await desktop.getFocus();
+  if (!body.isConnected) return;
+  const s = f.settings;
+
+  /** Making Focus Guard less strict while it's on needs the parent PIN. */
+  const allowLoosen = async () => !s.enabled || !f.hasPin || askPin(verifyPin);
+  const save = async (partial) => { await desktop.setFocus(partial); renderSidebarStatus(); render(); };
+
+  // Main switch
+  body.append(card(switchRow(t('focus_guard'), t(s.enabled ? 'dg_focus_on_sub' : 'dg_focus_off_sub'), s.enabled, async (on) => {
+    if (on) {
+      if (!f.hasPin) { const pin = await askNewPin(); if (!pin) return; await desktop.setPin(pin); }
+      save({ enabled: true });
+    } else if (await allowLoosen()) save({ enabled: false });
+  }),
+  s.enabled ? h('div', { class: 'row-sub pad-top' }, t('dg_today_used', minutesLabel(f.todaySec / 60)) + (f.minutesLeft != null ? ' · ' + t('dg_time_left', minutesLabel(f.minutesLeft)) : '')) : null));
+
+  // Breaks
+  const everyOpts = [30, 45, 60, 90]; const lengthOpts = [5, 10, 15];
+  body.append(sectionLabel(t('breaks')), card(
+    switchRow(t('break_reminder'), t('dg_break_sub', s.breakEveryMin, s.breakLengthMin), s.breakEnabled, async (on) => {
+      if (on || await allowLoosen()) save({ breakEnabled: on });
+    }),
+    s.breakEnabled ? h('div', {},
+      h('div', { class: 'field-label' }, t('every')),
+      chipRow(everyOpts, s.breakEveryMin, async (v) => { if (v <= s.breakEveryMin || await allowLoosen()) save({ breakEveryMin: v }); }, (v) => t('every_n_min', v)),
+      h('div', { class: 'field-label' }, t('break_length')),
+      chipRow(lengthOpts, s.breakLengthMin, async (v) => { if (v >= s.breakLengthMin || await allowLoosen()) save({ breakLengthMin: v }); }, minutesLabel)) : null));
+
+  // Daily limit (0 = off)
+  const limits = [0, 60, 120, 180, 240, 300];
+  const looser = (v) => v === 0 || (s.dailyLimitMin !== 0 && v > s.dailyLimitMin);
+  body.append(sectionLabel(t('dg_daily_limit')), card(
+    chipRow(limits, s.dailyLimitMin, async (v) => { if (v === s.dailyLimitMin) return; if (!looser(v) || await allowLoosen()) save({ dailyLimitMin: v }); }, (v) => (v ? minutesLabel(v) : t('off'))),
+    s.dailyLimitMin ? h('div', { class: 'row-sub pad-top' }, t('daily_limit_x', minutesLabel(s.dailyLimitMin))) : null));
+
+  body.append(card(switchRow(t('dg_start_windows'), t('dg_start_windows_sub'), s.startWithWindows, async (on) => {
+    if (on || await allowLoosen()) save({ startWithWindows: on });
+  })));
+
+  // Pomodoro
+  body.append(sectionLabel(t('pomodoro')), pomodoroCard());
+
+  body.append(card(h('h3', {}, t('dg_how_title')), h('p', { class: 'muted' }, t('dg_how_body'))));
+}
+
+// ---------------------------------------------------------------- Pomodoro (keeps running across pages)
+const pomo = { mode: 'study', running: false, endsAt: 0, leftMs: null };
+let pomoEl = null;
+const pomoLength = () => (pomo.mode === 'study' ? store.get().pomodoro.studyMin : store.get().pomodoro.breakMin) * 60_000;
+const pomoLeft = () => (pomo.running ? Math.max(0, pomo.endsAt - Date.now()) : pomo.leftMs ?? pomoLength());
+
+function pomodoroCard() {
+  const timeEl = h('div', { class: 'pomo-time' });
+  const modeEl = h('div', { class: 'pomo-mode' });
+  const sessionsEl = h('div', { class: 'muted small' });
+  const ring = h('div', { class: 'pomo-ring' }, timeEl, modeEl);
+  const controls = h('div', { class: 'row-actions center' });
+  const draw = () => {
+    const left = pomoLeft();
+    const m = Math.floor(left / 60000); const sec = Math.floor((left % 60000) / 1000);
+    timeEl.textContent = `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    modeEl.textContent = t(pomo.mode === 'study' ? 'study_session' : 'short_break');
+    ring.style.setProperty('--p', String(1 - left / pomoLength()));
+    ring.classList.toggle('break', pomo.mode === 'break');
+    sessionsEl.textContent = t('sessions_done', store.get().pomodoro.sessionsByDay[todayIso()] || 0);
+    controls.replaceChildren(
+      pomo.running ? button(t('pause'), pomoPause, { kind: 'primary', icon: 'pause' }) : button(t('start'), pomoStart, { kind: 'primary', icon: 'play' }),
+      button(t('reset'), pomoReset, { kind: 'secondary', icon: 'refresh' }),
+      button(t('skip'), () => pomoFinish(false), { kind: 'text', icon: 'skip' }));
+  };
+  pomoEl = { draw };
+  draw();
+  return card(h('div', { class: 'pomo' }, ring, sessionsEl, controls));
+}
+function pomoStart() { pomo.endsAt = Date.now() + pomoLeft(); pomo.running = true; pomo.leftMs = null; pomoEl?.draw(); }
+function pomoPause() { pomo.leftMs = pomoLeft(); pomo.running = false; pomoEl?.draw(); }
+function pomoReset() { pomo.running = false; pomo.leftMs = null; pomoEl?.draw(); }
+function pomoFinish(notify = true) {
+  if (pomo.mode === 'study') {
+    store.update((d) => { const k = todayIso(); d.pomodoro.sessionsByDay[k] = (d.pomodoro.sessionsByDay[k] || 0) + 1; });
+    if (notify) desktop.notify(t('pomodoro_study_done_title'), t('pomodoro_study_done_text'));
+    pomo.mode = 'break';
+  } else {
+    if (notify) desktop.notify(t('pomodoro_break_done_title'), t('pomodoro_break_done_text'));
+    pomo.mode = 'study';
+  }
+  pomo.running = false; pomo.leftMs = null;
+  pomoEl?.draw();
+}
+
+// ---------------------------------------------------------------- Reports
+export async function renderReports(view) {
+  const body = page(view, 'weekly_report');
+  const f = await desktop.getFocus();
+  if (!body.isConnected) return;
+  const d = store.get();
+  const today = dayNumber(todayIso());
+  const days = Array.from({ length: 7 }, (_, i) => isoFromDay(today - 6 + i));
+  const study = days.map((k) => (d.studySeconds[k] || 0) / 60);
+  const screen = days.map((k) => (f.history?.[k] || 0) / 60);
+  const max = Math.max(30, ...study, ...screen);
+
+  const total = study.reduce((a, b) => a + b, 0);
+  const bestIdx = study.indexOf(Math.max(...study));
+  const studied = new Set(Object.entries(d.studySeconds).filter(([, s]) => s >= 60).map(([k]) => k));
+  const known = d.decks.reduce((n, x) => n + x.cards.filter((c) => c.known).length, 0);
+  const stat = (label, value) => h('div', { class: 'stat' }, h('div', { class: 'stat-value' }, value), h('div', { class: 'muted small' }, label));
+
+  body.append(h('div', { class: 'stats' },
+    stat(t('total_study'), minutesLabel(total)),
+    stat(t('best_day'), total > 0 ? prettyDate(days[bestIdx], getLang()) : '–'),
+    stat(t('streak'), t('streak_label', streak(studied))),
+    stat(t('dg_quizzes_done'), String(d.quizzesDone)),
+    stat(t('dg_cards_known'), String(known))));
+
+  const legend = h('div', { class: 'legend' }, h('span', { class: 'key study' }), t('study_time_label'), h('span', { class: 'key screen' }), t('dg_computer_time'));
+  const chart = h('div', { class: 'bars', role: 'img', 'aria-label': t('weekly_report') }, days.map((k, i) => h('div', { class: 'bar-col', title: `${prettyDate(k, getLang())}\n${t('study_time_label')}: ${minutesLabel(study[i])}\n${t('dg_computer_time')}: ${minutesLabel(screen[i])}` },
+    h('div', { class: 'bar-pair' },
+      h('div', { class: 'bar study', style: { height: `${(study[i] / max) * 100}%` } }),
+      h('div', { class: 'bar screen', style: { height: `${(screen[i] / max) * 100}%` } })),
+    h('div', { class: 'bar-label' + (i === 6 ? ' today' : '') }, i === 6 ? t('today') : new Date(k + 'T12:00:00').toLocaleDateString(getLang(), { weekday: 'short' })))));
+  body.append(card(legend, chart));
+
+  const goal = d.dailyGoalMin;
+  const todayMin = study[6];
+  body.append(card(h('div', { class: 'row-title' }, t('daily_goal') + ': ' + minutesLabel(goal)),
+    h('div', { class: 'progress big' }, h('div', { style: { width: `${Math.min(100, (todayMin / goal) * 100)}%` } })),
+    h('div', { class: 'row-sub' }, `${minutesLabel(todayMin)} / ${minutesLabel(goal)}`)));
+  body.append(h('p', { class: 'muted small center-text' }, t('dg_privacy_body').split('. ').slice(0, 2).join('. ') + '.'));
+}
+
+// ---------------------------------------------------------------- Settings
+export async function renderSettings(view) {
+  const body = page(view, 'settings');
+  const d = store.get();
+  const f = await desktop.getFocus();
+  if (!body.isConnected) return;
+  const row = (title, sub, ...right) => h('div', { class: 'row' }, h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, title), sub ? h('div', { class: 'row-sub' }, sub) : null), ...right);
+
+  // Profile
+  body.append(card(h('div', { class: 'profile' }, h('div', { class: 'avatar big' }, (d.profile.name || '?').slice(0, 1).toUpperCase()),
+    h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, d.profile.name || t('learner')), h('div', { class: 'row-sub' }, d.profile.level)),
+    button(t('edit_profile'), editProfile, { kind: 'secondary', icon: 'pen' }))));
+
+  // Study
+  const reminder = d.reminder ?? { enabled: false, time: '18:00' };
+  const time = h('input', { class: 'input time', type: 'time', value: reminder.time, disabled: !reminder.enabled,
+    onchange: (e) => store.update((x) => { x.reminder = { ...reminder, time: e.target.value || '18:00' }; }) });
+  body.append(sectionLabel(t('section_study')), card(
+    h('div', { class: 'field-label' }, t('language')),
+    chipRow(LANGUAGES.map((l) => l.tag), getLang(), (tag) => { store.update((x) => { x.language = tag; }); setLang(tag); desktop.setLanguage?.(tag); render(); },
+      (tag) => LANGUAGES.find((l) => l.tag === tag).native),
+    h('div', { class: 'field-label' }, t('daily_goal')),
+    chipRow([30, 60, 90, 120, 180], d.dailyGoalMin, (m) => { store.update((x) => { x.dailyGoalMin = m; }); render(); }, minutesLabel),
+    switchRow(t('daily_reminder'), reminder.enabled ? t('reminder_at', reminder.time) : t('off'), reminder.enabled, (on) => {
+      store.update((x) => { x.reminder = { ...reminder, enabled: on }; }); render();
+    }),
+    reminder.enabled ? h('div', { class: 'inline-form' }, time) : null));
+
+  // Appearance
+  body.append(sectionLabel(t('section_appearance')), card(chipRow(['light', 'dark', 'system'], d.theme, (th) => {
+    store.update((x) => { x.theme = th; }); applyTheme(th); render();
+  }, t)));
+
+  // Parent PIN
+  const pinActions = f.hasPin
+    ? [button(t('change_pin'), async () => {
+      if (!(await askPin(verifyPin))) return;
+      const pin = await askNewPin(); if (pin) { await desktop.setPin(pin); toast(t('change_pin') + ' ✓'); }
+    }, { kind: 'secondary' }),
+    button(t('remove_pin'), async () => {
+      if (f.settings.enabled) { toast(t('dg_focus_on_sub')); return; }
+      if (await askPin(verifyPin)) { await desktop.clearPin(); render(); }
+    }, { kind: 'text', disabled: f.settings.enabled })]
+    : [button(t('choose_pin'), async () => { const pin = await askNewPin(); if (pin) { await desktop.setPin(pin); render(); } }, { kind: 'secondary' })];
+  body.append(sectionLabel(t('section_focus')), card(row(t('parent_pin'), t('pin_explainer')), h('div', { class: 'row-actions' }, ...pinActions)));
+
+  // Privacy
+  body.append(sectionLabel(t('privacy_data')), card(h('p', { class: 'muted' }, t('dg_privacy_body')),
+    button(t('delete_all_data'), async () => {
+      if (!(await confirmDialog(t('delete_all_data'), t('delete_all_confirm'), t('delete'), { danger: true }))) return;
+      if (f.hasPin && !(await askPin(verifyPin))) return;
+      await desktop.resetAll();
+      store.resetAll();
+      location.hash = '';
+      location.reload();
+    }, { kind: 'danger', icon: 'trash' })));
+
+  // About
+  body.append(sectionLabel(t('about')), card(h('p', { class: 'muted pre' }, t('about_body', desktop.version || '1.0.0'))));
+}
+
+function editProfile() {
+  const d = store.get();
+  const name = h('input', { class: 'input', value: d.profile.name, maxlength: 40, placeholder: t('your_name') });
+  let level = d.profile.level;
+  const levels = h('div', { class: 'chips' });
+  const draw = () => levels.replaceChildren(...LEVELS.map((l) => chip(l, () => { level = l; draw(); }, l === level)));
+  draw();
+  dialog({
+    title: t('edit_profile'),
+    body: h('div', { class: 'stack' }, h('label', { class: 'field-label' }, t('your_name')), name, h('label', { class: 'field-label' }, t('your_level')), levels),
+    actions: [
+      { text: t('cancel'), onClick: (close) => close() },
+      { text: t('save'), kind: 'primary', onClick: (close) => {
+        if (!name.value.trim()) { name.focus(); return; }
+        store.update((x) => { x.profile = { name: name.value.trim(), level }; });
+        close(); render();
+      } },
+    ],
+  });
+  setTimeout(() => name.focus(), 30);
+}
+
+// ---------------------------------------------------------------- theme
+let themeMedia = null;
+export function applyTheme(theme) {
+  themeMedia ??= window.matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => {
+    const th = store.get().theme;
+    document.documentElement.dataset.theme = th === 'system' ? (themeMedia.matches ? 'dark' : 'light') : th;
+  };
+  if (!themeMedia.hooked) { themeMedia.addEventListener('change', apply); themeMedia.hooked = true; }
+  if (theme) document.documentElement.dataset.theme = theme === 'system' ? (themeMedia.matches ? 'dark' : 'light') : theme;
+  else apply();
+}
+
+// ---------------------------------------------------------------- background jobs
+const TICK_SEC = 15;
+export function startBackgroundJobs() {
+  // Study time = Study Buddy open, in front, and in use.
+  let lastInput = Date.now();
+  for (const ev of ['mousemove', 'keydown', 'mousedown', 'wheel']) window.addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true });
+  setInterval(() => {
+    if (store.get().onboarded && document.visibilityState === 'visible' && document.hasFocus() && Date.now() - lastInput < 5 * 60_000) store.addStudySeconds(TICK_SEC);
+    checkReminder();
+  }, TICK_SEC * 1000);
+
+  setInterval(() => {
+    if (pomo.running && pomoLeft() === 0) pomoFinish(true);
+    if (pomoEl && document.querySelector('.pomo')) pomoEl.draw();
+  }, 500);
+}
+
+function checkReminder() {
+  const d = store.get();
+  const r = d.reminder;
+  if (!d.onboarded || !r?.enabled) return;
+  const today = todayIso();
+  const now = new Date();
+  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  if (d.lastReminder === today || hhmm < r.time) return;
+  store.update((x) => { x.lastReminder = today; });
+  const subjects = [...new Set(d.plan.filter((p) => p.date === today && !p.done).map((p) => p.subject))];
+  desktop.notify(t('reminder_title'), subjects.length ? t('reminder_plan', subjects.join(', ')) : t('reminder_generic'));
+}
+
+// ---------------------------------------------------------------- quitting
+let quitting = false;
+/** The tray's Quit asks here first: with Focus Guard on, the parent PIN is needed. */
+export async function guardQuit() {
+  if (quitting) return;
+  quitting = true;
+  try {
+    const f = await desktop.getFocus();
+    if (!f.settings.enabled || !f.hasPin || await askPin(verifyPin, t('dg_quit_needs_pin'))) await desktop.quit();
+  } finally { quitting = false; }
+}
