@@ -1,23 +1,32 @@
 # Study Buddy
 
-A friendly AI study companion for Android: a chat-first tutor (Gemini through Firebase AI Logic), eight study tools, and **Focus Guard**, which tracks screen time and gently locks distracting apps.
+A friendly AI study companion for Android: a chat-first tutor (Gemini through a Supabase Edge Function), eight study tools, and **Focus Guard**, which tracks screen time and gently locks distracting apps.
 
-Kotlin · Jetpack Compose · Material 3 · MVVM · Hilt · Room · DataStore · WorkManager · CameraX · Firebase AI Logic · min SDK 26
+Kotlin · Jetpack Compose · Material 3 · MVVM · Hilt · Room · DataStore · WorkManager · CameraX · Supabase (AI function, sign-in, cloud backup, downloads) · min SDK 26
 
 > **Build status:** this project was written in an environment that could not download the Android SDK or Google's Maven repository, so `./gradlew assembleDebug` has **not been run yet**. The pure-Kotlin logic (focus rules, usage maths, planner, PIN hashing, streaks, LaTeX, dates) was compiled and its 19 unit tests pass. Please run the first build in Android Studio or with the included GitHub Actions workflow and report any errors.
 
 ---
 
-## 1. Set up Firebase (free, needed for the AI)
+## 1. Set up Supabase (free plan is enough)
 
-1. Go to <https://console.firebase.google.com>, then create a project (the free Spark plan is enough).
-2. Open **Build → AI Logic**, then **Get started**, and choose the **Gemini Developer API** (no billing needed).
-3. Add an **Android app** with package name `com.studybuddy.app`.
-4. Download `google-services.json` and replace `app/google-services.json` (the current file is a placeholder).
+Buddy's AI, sign-in and cloud backup run on [Supabase](https://supabase.com). The Gemini API key is stored on Supabase, never in the apps.
 
-There is no API key in the code: Firebase reads the project from that file. Until you replace it, the app runs normally, but Buddy replies with a "Buddy isn't connected yet" message.
+1. Create a project at <https://supabase.com/dashboard> (free plan). Its **project ref** is the id in `https://<ref>.supabase.co`.
+2. Create a **personal access token** at <https://supabase.com/dashboard/account/tokens>.
+3. Get a free **Gemini API key** at <https://aistudio.google.com/apikey>.
+4. In the GitHub repo, open **Settings → Secrets and variables → Actions** and add:
+   `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `GEMINI_API_KEY`.
+5. Run the **Supabase backend** workflow (Actions tab → Run workflow), then re-run **Build APK** and **Build Windows app**.
 
-The model is set in `ai/FirebaseAiService.kt` (`MODEL = "gemini-2.5-flash"`).
+The backend workflow (`.github/workflows/supabase.yml`) creates the tables (`supabase/migrations/`), turns on guest sign-ins, stores the Gemini key and deploys the `ask-buddy` function (`supabase/functions/ask-buddy/`). It allows 300 questions per user per day (`BUDDY_DAILY_LIMIT`). Optional: in Supabase → Authentication, change the email templates and the Site URL used in confirmation emails.
+
+Without the secrets, the apps still run, but Buddy replies "Buddy isn't connected yet". The model is set in `supabase/functions/ask-buddy/index.ts` (`MODEL = "gemini-2.5-flash"`).
+
+**Accounts and backup:** with no account the app signs in as a guest, so Buddy works right away. In **Settings → Account & backup** the learner can create an email account to back up chats, flashcards, exams and plans, and restore them on another phone or on Windows (same format, `desktop/src/shared/backup.mjs` ↔ `cloud/BackupSnapshot.kt`). App-usage and Focus Guard data are never backed up.
+
+**Downloads:** each build also puts the APK (`StudyBuddy.apk`) and the Claude extension in the public `downloads` bucket:
+`https://<ref>.supabase.co/storage/v1/object/public/downloads/StudyBuddy.apk`. The Windows .exe files (over 100 MB) stay on GitHub because Supabase's free plan allows 50 MB per file.
 
 ## 2. Build the APK
 
@@ -30,9 +39,9 @@ The model is set in `ai/FirebaseAiService.kt` (`MODEL = "gemini-2.5-flash"`).
 ./gradlew testDebugUnitTest      # unit tests
 ```
 
-**GitHub Actions:** push the folder to a GitHub repo. `.github/workflows/build.yml` builds the APK and runs the tests, and the APK appears under the run's **Artifacts**. Add your real `google-services.json` as a repository secret called `GOOGLE_SERVICES_JSON` to bake it in.
+**GitHub Actions:** push the folder to a GitHub repo. `.github/workflows/build.yml` builds the APK and runs the tests; the APK appears under the run's **Artifacts**. Add your real `google-services.json` as a repository secret called `GOOGLE_SERVICES_JSON` to bake it in.
 
-Versions are in `gradle/libs.versions.toml` (AGP 8.11, Kotlin 2.2, Compose BOM 2025.07, Firebase BoM 34). If your Android Studio is older, lower `agp` to whatever it supports.
+Versions are in `gradle/libs.versions.toml` (AGP 8.11, Kotlin 2.2, Compose BOM 2025.07). If your Android Studio is older, lower `agp` to whatever it supports.
 
 ---
 
@@ -93,14 +102,15 @@ Versions are in `gradle/libs.versions.toml` (AGP 8.11, Kotlin 2.2, Compose BOM 2
 ---
 
 ## 4. Privacy and Google Play notes
-- Chats, flashcards, quizzes, plans, limits and usage data live only in the on-device Room and DataStore. Usage data is never uploaded. Only what the learner sends to Buddy (text, and any photo or PDF they attach) goes to Gemini through Firebase.
+- Chats, flashcards, quizzes, plans, limits and usage data live in the on-device Room and DataStore. Usage data is never uploaded. What the learner sends to Buddy (text, and any photo or PDF they attach) goes through the Study Buddy Supabase function to Gemini. Chats, flashcards, exams and plans are uploaded only if the learner signs in and backs up.
 - Play Console declarations you will need: **Usage access** (Digital wellbeing / parental control), **foreground service type `specialUse`** (the subtype text is in the manifest), and the **Display over other apps** justification. The Focus Guard info screen is your in-app prominent disclosure.
 - Limitation: a determined user can still revoke permissions in Android Settings. Making it fully tamper-proof would need Device Admin or Accessibility, which is not used here.
 
 ## 5. Project structure
 ```
 app/src/main/java/com/studybuddy/app/
-  ai/            Gemini service, system prompt, error mapping
+  ai/            Buddy AI service (Supabase function), system prompt, error mapping
+  cloud/         Supabase sign-in, cloud backup, daily backup worker
   camera/        CameraX capture dialog
   chat/          home + chat screen, history drawer, input box, voice
   core/          Room db, DataStore settings, DI, notifications, study-time tracker, workers, utils
