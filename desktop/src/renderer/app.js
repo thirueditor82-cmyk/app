@@ -7,9 +7,27 @@ import { streamReply, generate, errorMessage, filePart, isSupportedFile } from '
 import { quickTitle, todayIso } from '../shared/logic.mjs';
 import { desktop } from './bridge.js';
 import { renderTools, renderTool } from './tools.js';
+import { startClaudeLink } from './claude.js';
 import { renderFocus, renderReports, renderSettings, applyTheme, startBackgroundJobs, guardQuit } from './pages.js';
 
 export const LEVELS = [...Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`), 'College', 'Adult learner'];
+
+/** Level chips plus "Other", which shows a box to type any level. Returns {el, get()}. */
+export function levelPicker(initial) {
+  let level = initial || '';
+  let other = !!level && !LEVELS.includes(level);
+  const input = h('input', { class: 'input', maxlength: 40, placeholder: t('level_other_hint'), value: other ? level : '',
+    oninput: (e) => { level = e.target.value; } });
+  const chips = h('div', { class: 'chips' });
+  const el = h('div', { class: 'stack' }, chips, input);
+  const draw = () => {
+    chips.replaceChildren(...LEVELS.map((l) => chip(l, () => { other = false; level = l; draw(); }, !other && l === level)),
+      chip(t('level_other'), () => { if (!other) { other = true; level = input.value; draw(); input.focus(); } }, other));
+    input.hidden = !other;
+  };
+  draw();
+  return { el, get: () => level.trim() };
+}
 
 /** Shared context the pages use to talk to Buddy. */
 export const ctx = {
@@ -35,6 +53,7 @@ function boot() {
   desktop.onUpdate?.((u) => { updateInfo = u; drawUpdateBox(); if (location.hash.startsWith('#/settings')) render(); });
   desktop.getUpdate?.().then((u) => { updateInfo = u; drawUpdateBox(); });
   startBackgroundJobs();
+  startClaudeLink();
   render();
 }
 
@@ -63,19 +82,16 @@ function renderOnboarding() {
       }, h('div', { class: 'lang-native' }, l.native), l.native !== l.english ? h('div', { class: 'muted' }, l.english) : null))));
   } else if (onbStep === 'profile') {
     const name = h('input', { class: 'input', value: d.profile.name, placeholder: t('your_name'), maxlength: 40, autofocus: true });
-    let level = d.profile.level;
-    const levels = h('div', { class: 'chips' });
-    const drawLevels = () => levels.replaceChildren(...LEVELS.map((l) => chip(l, () => { level = l; drawLevels(); }, l === level)));
-    drawLevels();
+    const levels = levelPicker(d.profile.level);
     const next = button(t('next'), () => {
       if (!name.value.trim()) { name.focus(); return; }
-      store.update((x) => { x.profile = { name: name.value.trim(), level }; });
+      store.update((x) => { x.profile = { name: name.value.trim(), level: levels.get() }; });
       onbStep = 'pin'; render();
     }, { kind: 'primary big' });
     name.addEventListener('keydown', (e) => { if (e.key === 'Enter') next.click(); });
     wrap.append(logo, h('h1', {}, t('about_you')), h('p', { class: 'muted' }, t('about_you_body')),
       h('label', { class: 'field-label' }, t('your_name')), name,
-      h('label', { class: 'field-label' }, t('your_level')), levels, next);
+      h('label', { class: 'field-label' }, t('your_level')), levels.el, next);
     setTimeout(() => name.focus(), 50);
   } else if (onbStep === 'pin') {
     const padBox = h('div', { class: 'center' });

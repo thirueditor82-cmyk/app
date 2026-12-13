@@ -5,9 +5,10 @@ import { t, setLang, getLang, LANGUAGES } from './i18n.js';
 import { h, icon, button, chip, chipRow, switchRow, card, sectionLabel, toast, dialog, confirmDialog, askPin, askNewPin, minutesLabel, prettyDate } from './ui.js';
 import { desktop } from './bridge.js';
 import { todayIso, isoFromDay, dayNumber, streak } from '../shared/logic.mjs';
-import { LEVELS, render, renderSidebarStatus, updateInfo } from './app.js';
+import { levelPicker, render, renderSidebarStatus, updateInfo } from './app.js';
 
 const verifyPin = (p) => desktop.verifyPin(p);
+const CLAUDE_EXTENSION_URL = 'https://github.com/thirueditor82-cmyk/app/releases/download/desktop-latest/StudyBuddy-Claude.mcpb';
 
 function page(view, titleKey) {
   const body = h('div', { class: 'page-body' });
@@ -196,6 +197,20 @@ export async function renderSettings(view) {
     : [button(t('choose_pin'), async () => { const pin = await askNewPin(); if (pin) { await desktop.setPin(pin); render(); } }, { kind: 'secondary' })];
   body.append(sectionLabel(t('section_focus')), card(row(t('parent_pin'), t('pin_explainer')), h('div', { class: 'row-actions' }, ...pinActions)));
 
+  // Claude (Claude Desktop extension)
+  const claude = (await desktop.getClaudeLink?.()) ?? { enabled: false };
+  if (!body.isConnected) return;
+  body.append(sectionLabel('Claude'), card(
+    switchRow(t('dg_claude_title'), t('dg_claude_sub'), claude.enabled, async (on) => {
+      // A parent decides whether study data can be shared with Claude.
+      if (on && f.hasPin && !(await askPin(verifyPin))) return;
+      await desktop.setClaudeLink(on); render();
+    }),
+    h('p', { class: 'muted small' }, t('dg_claude_body')),
+    claude.enabled ? h('div', {},
+      h('p', { class: 'pre' }, t('dg_claude_steps')),
+      h('a', { class: 'btn btn-secondary', href: CLAUDE_EXTENSION_URL, target: '_blank', rel: 'noopener' }, icon('attach'), h('span', {}, t('dg_claude_download')))) : null));
+
   // Privacy
   body.append(sectionLabel(t('privacy_data')), card(h('p', { class: 'muted' }, t('dg_privacy_body')),
     button(t('delete_all_data'), async () => {
@@ -229,18 +244,15 @@ function updateRow() {
 function editProfile() {
   const d = store.get();
   const name = h('input', { class: 'input', value: d.profile.name, maxlength: 40, placeholder: t('your_name') });
-  let level = d.profile.level;
-  const levels = h('div', { class: 'chips' });
-  const draw = () => levels.replaceChildren(...LEVELS.map((l) => chip(l, () => { level = l; draw(); }, l === level)));
-  draw();
+  const levels = levelPicker(d.profile.level);
   dialog({
     title: t('edit_profile'),
-    body: h('div', { class: 'stack' }, h('label', { class: 'field-label' }, t('your_name')), name, h('label', { class: 'field-label' }, t('your_level')), levels),
+    body: h('div', { class: 'stack' }, h('label', { class: 'field-label' }, t('your_name')), name, h('label', { class: 'field-label' }, t('your_level')), levels.el),
     actions: [
       { text: t('cancel'), onClick: (close) => close() },
       { text: t('save'), kind: 'primary', onClick: (close) => {
         if (!name.value.trim()) { name.focus(); return; }
-        store.update((x) => { x.profile = { name: name.value.trim(), level }; });
+        store.update((x) => { x.profile = { name: name.value.trim(), level: levels.get() }; });
         close(); render();
       } },
     ],

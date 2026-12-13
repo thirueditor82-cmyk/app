@@ -28,8 +28,6 @@ jobs:
           cache: npm
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
-      - name: Unit tests
-        run: npm test
       - name: Use Firebase web config if provided
         env:
           FIREBASE_WEB_CONFIG: ${{ secrets.FIREBASE_WEB_CONFIG }}
@@ -47,12 +45,15 @@ jobs:
           NODE_ENV: production
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run dist
+      - name: Unit tests (logic, Focus Guard rules, Claude extension)
+        run: npm test
       - name: Check the update files exist
-        run: ls -la release && test -f release/latest.yml && test -f release/StudyBuddy-Setup.exe.blockmap
+        run: ls -la release && test -f release/latest.yml && test -f release/StudyBuddy-Setup.exe.blockmap && test -f release/StudyBuddy-Claude.mcpb
       - uses: actions/upload-artifact@v4
         with:
           name: StudyBuddy-Windows
           path: |
+            desktop/release/StudyBuddy-Claude.mcpb
             desktop/release/StudyBuddy-Setup.exe
             desktop/release/StudyBuddy-Portable.exe
       # A fixed tag gives stable download links; it never becomes the repo's "latest" release,
@@ -68,9 +69,11 @@ jobs:
             Study Buddy for Windows, build ${{ github.run_number }}.
             - StudyBuddy-Setup.exe: installs Study Buddy for this Windows user (Start menu + desktop shortcut). The installed app updates itself.
             - StudyBuddy-Portable.exe: runs without installing.
+            - StudyBuddy-Claude.mcpb: extension for Claude Desktop (turn on Settings → Claude → Connect Claude in Study Buddy, then open this file).
             Windows may show "Windows protected your PC" because the app isn't code-signed: click More info → Run anyway.
           files: |
             desktop/release/StudyBuddy-Setup.exe
             desktop/release/StudyBuddy-Setup.exe.blockmap
             desktop/release/StudyBuddy-Portable.exe
             desktop/release/latest.yml
+            desktop/release/StudyBuddy-Claude.mcpb

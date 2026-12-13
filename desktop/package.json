@@ -11,13 +11,17 @@
     "bundle": "node build.mjs",
     "start": "npm run bundle && electron .",
     "test": "node --test test/*.test.*",
-    "dist": "npm run bundle && electron-builder --win --publish never"
+    "dist": "npm run bundle && node mcp/build.mjs && electron-builder --win --publish never",
+    "claude-ext": "node mcp/build.mjs"
   },
   "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
-    "firebase": "^13.5.0"
+    "firebase": "^13.5.0",
+    "zod": "^3.25.76"
   },
   "build": {
     "appId": "com.studybuddy.desktop",

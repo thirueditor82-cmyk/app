@@ -74,6 +74,7 @@ import com.studybuddy.app.core.notifications.Notifications
 import com.studybuddy.app.focusguard.FocusPermissions
 import com.studybuddy.app.focusguard.pin.NewPinPad
 import com.studybuddy.app.settings.Languages
+import com.studybuddy.app.settings.LevelPicker
 import com.studybuddy.app.settings.Levels
 import com.studybuddy.app.ui.components.LogoTile
 import com.studybuddy.app.ui.components.OnResume
@@ -271,9 +272,7 @@ private fun ProfileStep(vm: OnboardingViewModel) {
             Spacer(Modifier.height(24.dp))
             Text(stringResource(R.string.your_level), style = MaterialTheme.typography.titleMedium, color = SbTheme.colors.text)
             Spacer(Modifier.height(12.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Levels.all.forEach { l -> PillChip(l, onClick = { vm.setLevel(l) }, selected = l == level) }
-            }
+            LevelPicker(level, vm::setLevel)
         }
         PrimaryButton(
             stringResource(R.string.next), onClick = { vm.saveProfile(); vm.next() },

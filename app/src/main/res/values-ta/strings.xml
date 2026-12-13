@@ -34,6 +34,8 @@
     <string name="about_you_body">இதனால் Buddy உங்கள் நிலைக்கு ஏற்ப விளக்கும்.</string>
     <string name="your_name">உங்கள் பெயர்</string>
     <string name="your_level">உங்கள் வகுப்பு அல்லது நிலை</string>
+    <string name="level_other">மற்றவை</string>
+    <string name="level_other_hint">உங்கள் வகுப்பு அல்லது நிலையை எழுதுங்கள்</string>
     <string name="perm_usage_title">பயன்பாட்டு அணுகல்</string>
     <string name="perm_usage_body">இன்று ஒவ்வொரு ஆப்பையும் எவ்வளவு நேரம் பயன்படுத்தினீர்கள் என்று Focus Guard பார்க்க உதவும். இந்தத் தரவு உங்கள் போனிலேயே இருக்கும்.</string>
     <string name="perm_overlay_title">மற்ற ஆப்களின் மேல் காட்டு</string>

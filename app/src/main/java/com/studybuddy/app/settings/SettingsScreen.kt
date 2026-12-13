@@ -166,10 +166,7 @@ fun SettingsScreen(navigator: Navigator, vm: SettingsViewModel = hiltViewModel()
             stringResource(R.string.language), Languages.all.map { it.tag to it.nativeName }, user.languageTag,
             onSelect = { vm.setLanguage(it); dialog = null }, onDismiss = { dialog = null },
         )
-        SettingsDialog.LEVEL -> ChoiceDialog(
-            stringResource(R.string.level), Levels.all.map { it to it }, user.level,
-            onSelect = { vm.setProfile(user.name, it); dialog = null }, onDismiss = { dialog = null },
-        )
+        SettingsDialog.LEVEL -> LevelDialog(user.level, onSave = { vm.setProfile(user.name, it); dialog = null }, onDismiss = { dialog = null })
         SettingsDialog.GOAL -> ChoiceDialog(
             stringResource(R.string.daily_goal), listOf(15, 30, 45, 60, 90, 120).map { it to Dates.minutesLabel(it) }, user.dailyGoalMinutes,
             onSelect = { vm.setGoal(it); dialog = null }, onDismiss = { dialog = null },

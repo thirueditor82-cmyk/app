@@ -34,6 +34,8 @@
     <string name="about_you_body">Así Buddy adapta las explicaciones a tu nivel.</string>
     <string name="your_name">Tu nombre</string>
     <string name="your_level">Tu curso o nivel</string>
+    <string name="level_other">Otro</string>
+    <string name="level_other_hint">Escribe tu curso o nivel</string>
     <string name="perm_usage_title">Acceso al uso</string>
     <string name="perm_usage_body">Permite a Focus Guard ver cuánto usas cada app hoy para respetar tus límites. Estos datos se quedan en tu teléfono.</string>
     <string name="perm_overlay_title">Mostrar sobre otras apps</string>

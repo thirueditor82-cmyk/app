@@ -34,6 +34,8 @@
     <string name="about_you_body">इससे Buddy आपके स्तर के हिसाब से समझा पाएगा।</string>
     <string name="your_name">आपका नाम</string>
     <string name="your_level">आपकी कक्षा या स्तर</string>
+    <string name="level_other">अन्य</string>
+    <string name="level_other_hint">अपनी कक्षा या स्तर लिखें</string>
     <string name="perm_usage_title">उपयोग की जानकारी</string>
     <string name="perm_usage_body">Focus Guard देख पाएगा कि आज आपने हर ऐप कितनी देर इस्तेमाल किया, ताकि सीमाएँ लागू हों। यह डेटा आपके फ़ोन पर ही रहता है।</string>
     <string name="perm_overlay_title">दूसरे ऐप्स के ऊपर दिखाएँ</string>

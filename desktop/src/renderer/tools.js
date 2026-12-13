@@ -19,6 +19,9 @@ const TOOLS = [
   ['tips', 'leaf', 'tool_tips', 'tool_tips_sub'],
 ];
 
+/** What to do for a subject `days` before its exam (shared with the Claude link). */
+export const taskFor = (days) => t(days <= 1 ? 'task_final_revision' : days <= 3 ? 'task_practice_test' : days <= 7 ? 'task_practice_questions' : 'task_learn_new');
+
 export function renderTools(view) {
   view.append(h('div', { class: 'page' },
     h('div', { class: 'page-header' }, h('h2', { class: 'page-title' }, t('study_tools'))),
@@ -298,7 +301,6 @@ function summariser(view) {
 // ---------------------------------------------------------------- Study Planner
 function planner(view) {
   const body = toolPage(view, 'tool_planner');
-  const taskFor = (days) => t(days <= 1 ? 'task_final_revision' : days <= 3 ? 'task_practice_test' : days <= 7 ? 'task_practice_questions' : 'task_learn_new');
   const draw = (scrollToPlan = false) => {
     const d = store.get();
     body.replaceChildren();

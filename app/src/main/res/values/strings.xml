@@ -35,6 +35,8 @@
     <string name="about_you_body">This helps Buddy match explanations to your level.</string>
     <string name="your_name">Your name</string>
     <string name="your_level">Your class or level</string>
+    <string name="level_other">Other</string>
+    <string name="level_other_hint">Type your class or level</string>
     <string name="perm_usage_title">Usage access</string>
     <string name="perm_usage_body">Lets Focus Guard see how long you use each app today, so it can keep your limits. This data stays on your phone.</string>
     <string name="perm_overlay_title">Display over other apps</string>

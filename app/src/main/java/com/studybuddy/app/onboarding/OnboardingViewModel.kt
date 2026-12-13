@@ -46,7 +46,7 @@ class OnboardingViewModel @Inject constructor(
     }
 
     fun setName(value: String) { handle["name"] = value.take(40) }
-    fun setLevel(value: String) { handle["level"] = value }
+    fun setLevel(value: String) { handle["level"] = value.take(40) }
 
     fun chooseLanguage(tag: String) {
         handle["language"] = tag

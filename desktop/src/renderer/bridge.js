@@ -23,6 +23,10 @@ const fallback = (() => {
     async checkUpdate() { return { status: 'unavailable' }; },
     async installUpdate() {},
     onUpdate() {},
+    async getClaudeLink() { return { enabled: !!read().claude }; },
+    async setClaudeLink(on) { const s = read(); s.claude = !!on; write(s); return { enabled: s.claude }; },
+    onClaudeCall(cb) { window.__claudeCall = cb; },               // lets UI tests drive the Claude link
+    claudeReply(id, r) { (window.__claudeReplies ||= {})[id] = r; },
     onQuitRequest() {},
     onFocusChanged() {},
   };

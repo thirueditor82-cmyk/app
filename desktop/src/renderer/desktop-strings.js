@@ -1,6 +1,11 @@
 // Desktop-only texts (computer wording, tray, Windows). Everything else comes from the Android app.
 export default {
   en: {
+    dg_claude_title: "Connect Claude",
+    dg_claude_sub: "Let Claude Desktop see your study progress and add exams, timetables and flashcards",
+    dg_claude_body: "When this is on, Claude Desktop on this computer can read your study time, exams, timetable and flashcards, and can add exams, make your timetable and create flashcard decks. It can't read your chats with Buddy or change Focus Guard, limits or the PIN. Your study information goes to Claude only when you ask Claude about your studies. Study Buddy must be running (it stays in the tray).",
+    dg_claude_steps: "1. Download the Study Buddy extension below.\n2. Open the file: Claude Desktop asks to install it.\n3. Ask Claude something like “How is my studying going this week?” or “Make me flashcards on the water cycle in Study Buddy.”",
+    dg_claude_download: "Download the Claude extension",
     dg_update_ready: "Version %1$s is ready",
     dg_update_restart: "Restart to update",
     dg_check_updates: "Check for updates",
@@ -42,6 +47,11 @@ export default {
     dg_done: 'Done',
   },
   es: {
+    dg_claude_title: "Conectar Claude",
+    dg_claude_sub: "Deja que Claude Desktop vea tu progreso y añada exámenes, horarios y tarjetas",
+    dg_claude_body: "Con esto activado, Claude Desktop en este ordenador puede leer tu tiempo de estudio, exámenes, horario y tarjetas, y puede añadir exámenes, crear tu horario y crear mazos de tarjetas. No puede leer tus chats con Buddy ni cambiar Focus Guard, los límites o el PIN. Tu información de estudio solo se envía a Claude cuando le preguntas sobre tus estudios. Study Buddy debe estar abierto (se queda en la bandeja).",
+    dg_claude_steps: "1. Descarga la extensión de Study Buddy abajo.\n2. Abre el archivo: Claude Desktop te pedirá instalarla.\n3. Pregunta a Claude algo como «¿Cómo va mi estudio esta semana?» o «Hazme tarjetas sobre el ciclo del agua en Study Buddy».",
+    dg_claude_download: "Descargar la extensión para Claude",
     dg_update_ready: "La versión %1$s está lista",
     dg_update_restart: "Reiniciar para actualizar",
     dg_check_updates: "Buscar actualizaciones",
@@ -83,6 +93,11 @@ export default {
     dg_done: 'Hecho',
   },
   hi: {
+    dg_claude_title: "Claude जोड़ें",
+    dg_claude_sub: "Claude Desktop को आपकी पढ़ाई की प्रगति देखने और परीक्षाएँ, समय-सारणी और फ़्लैशकार्ड जोड़ने दें",
+    dg_claude_body: "इसे चालू करने पर इस कंप्यूटर का Claude Desktop आपका पढ़ाई का समय, परीक्षाएँ, समय-सारणी और फ़्लैशकार्ड पढ़ सकता है, और परीक्षाएँ जोड़ सकता है, समय-सारणी बना सकता है और फ़्लैशकार्ड डेक बना सकता है। यह Buddy के साथ आपकी चैट नहीं पढ़ सकता और Focus Guard, सीमाएँ या PIN नहीं बदल सकता। आपकी पढ़ाई की जानकारी Claude को तभी जाती है जब आप Claude से अपनी पढ़ाई के बारे में पूछते हैं। Study Buddy चालू रहना चाहिए (यह ट्रे में रहता है)।",
+    dg_claude_steps: "1. नीचे से Study Buddy एक्सटेंशन डाउनलोड करें।\n2. फ़ाइल खोलें: Claude Desktop इसे इंस्टॉल करने को कहेगा।\n3. Claude से पूछें, जैसे “इस हफ़्ते मेरी पढ़ाई कैसी चल रही है?” या “Study Buddy में जल चक्र पर फ़्लैशकार्ड बनाओ।”",
+    dg_claude_download: "Claude एक्सटेंशन डाउनलोड करें",
     dg_update_ready: "संस्करण %1$s तैयार है",
     dg_update_restart: "अपडेट के लिए फिर से शुरू करें",
     dg_check_updates: "अपडेट देखें",
@@ -124,6 +139,11 @@ export default {
     dg_done: 'हो गया',
   },
   ta: {
+    dg_claude_title: "Claude-ஐ இணை",
+    dg_claude_sub: "Claude Desktop உங்கள் படிப்பு முன்னேற்றத்தைப் பார்க்கவும், தேர்வுகள், கால அட்டவணை, ஃபிளாஷ் கார்டுகளைச் சேர்க்கவும் அனுமதி",
+    dg_claude_body: "இதை இயக்கினால், இந்தக் கணினியில் உள்ள Claude Desktop உங்கள் படிப்பு நேரம், தேர்வுகள், கால அட்டவணை, ஃபிளாஷ் கார்டுகளைப் படிக்கலாம்; தேர்வுகளைச் சேர்க்கலாம், கால அட்டவணை உருவாக்கலாம், ஃபிளாஷ் கார்டு தொகுப்புகளை உருவாக்கலாம். Buddy உடனான உங்கள் உரையாடல்களைப் படிக்கவோ Focus Guard, வரம்புகள், PIN-ஐ மாற்றவோ முடியாது. நீங்கள் Claude-இடம் படிப்பைப் பற்றிக் கேட்கும்போது மட்டுமே உங்கள் படிப்புத் தகவல் Claude-க்குச் செல்லும். Study Buddy இயங்கிக்கொண்டிருக்க வேண்டும் (அது ட்ரேயில் இருக்கும்).",
+    dg_claude_steps: "1. கீழே உள்ள Study Buddy நீட்டிப்பைப் பதிவிறக்குங்கள்.\n2. கோப்பைத் திறங்கள்: Claude Desktop அதை நிறுவக் கேட்கும்.\n3. Claude-இடம் கேளுங்கள், உதாரணமாக “இந்த வாரம் என் படிப்பு எப்படி இருக்கிறது?” அல்லது “Study Buddy-யில் நீர் சுழற்சி பற்றி ஃபிளாஷ் கார்டுகள் செய்.”",
+    dg_claude_download: "Claude நீட்டிப்பைப் பதிவிறக்கு",
     dg_update_ready: "பதிப்பு %1$s தயார்",
     dg_update_restart: "புதுப்பிக்க மீண்டும் தொடங்கு",
     dg_check_updates: "புதுப்பிப்புகளைச் சரிபார்",

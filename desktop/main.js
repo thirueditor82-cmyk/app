@@ -8,6 +8,7 @@ const { app, BrowserWindow, Tray, Menu, ipcMain, powerMonitor, screen, Notificat
 const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
+const http = require('node:http');
 const rules = require('./src/shared/focusRules.js');
 const { autoUpdater } = require('electron-updater');
 
@@ -63,7 +64,7 @@ function createWindow(show = true) {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https?:/.test(url)) shell.openExternal(url); } });
   win.on('close', (e) => {
-    if (quitting || !data.settings.enabled) return;
+    if (quitting || !(data.settings.enabled || data.claudeLink)) return;
     // While Focus Guard is on, closing the window keeps the app in the tray.
     e.preventDefault();
     win.hide();
@@ -101,7 +102,7 @@ function requestQuit() {
   const send = () => win.webContents.send('quit-request');
   if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send); else send();
 }
-function doQuit() { quitting = true; saveData(true); closeLocks(); app.quit(); }
+function doQuit() { quitting = true; saveData(true); closeLocks(); stopClaudeLink(); app.quit(); }
 
 function notify(title, body) {
   if (Notification.isSupported()) new Notification({ title, body, icon: ICON }).show();
@@ -220,6 +221,60 @@ function setupUpdates() {
   setInterval(check, 4 * 3600_000);
 }
 
+// ---------------------------------------------------------------- Claude link
+// When "Connect Claude" is on, a small server listens on 127.0.0.1 only (never the network).
+// The Study Buddy extension for Claude Desktop reads the port and a random token from
+// userData/claude-link.json and sends tool calls here; the app window answers them from its data.
+const CLAUDE_TOOLS = ['get_study_overview', 'list_exams', 'add_exam', 'remove_exam', 'make_timetable', 'get_timetable',
+  'mark_task_done', 'list_flashcard_decks', 'get_flashcard_deck', 'create_flashcard_deck'];
+let claudeServer = null; let claudeToken = null;
+const pendingClaude = new Map();
+const linkFile = () => path.join(app.getPath('userData'), 'claude-link.json');
+
+function askWindow(name, args) {
+  return new Promise((resolve) => {
+    if (!win) createWindow(false);
+    const id = crypto.randomUUID();
+    const timer = setTimeout(() => { pendingClaude.delete(id); resolve({ ok: false, error: 'Study Buddy did not answer in time' }); }, 20_000);
+    pendingClaude.set(id, (r) => { clearTimeout(timer); pendingClaude.delete(id); resolve(r); });
+    const send = () => win.webContents.send('claude-call', { id, name, args });
+    if (win.webContents.isLoading()) win.webContents.once('did-finish-load', () => setTimeout(send, 300)); else send();
+  });
+}
+
+function startClaudeLink() {
+  if (claudeServer) return;
+  claudeToken = crypto.randomBytes(32).toString('hex');
+  claudeServer = http.createServer((req, res) => {
+    const reply = (code, body) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
+    const port = claudeServer.address().port;
+    // Only local callers that know the token; the Host check blocks web pages (DNS rebinding).
+    if (req.headers.host !== `127.0.0.1:${port}`) return reply(403, { error: 'forbidden' });
+    const auth = Buffer.from(String(req.headers.authorization || ''));
+    const want = Buffer.from(`Bearer ${claudeToken}`);
+    if (auth.length !== want.length || !crypto.timingSafeEqual(auth, want)) return reply(401, { error: 'not allowed' });
+    if (req.method === 'GET' && req.url === '/ping') return reply(200, { ok: true, app: 'study-buddy', version: app.getVersion() });
+    if (req.method !== 'POST' || req.url !== '/call') return reply(404, { error: 'not found' });
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 1_000_000) req.destroy(); });
+    req.on('end', async () => {
+      let msg;
+      try { msg = JSON.parse(body); } catch { return reply(400, { error: 'bad json' }); }
+      if (!CLAUDE_TOOLS.includes(msg?.name)) return reply(400, { error: 'unknown tool' });
+      const r = await askWindow(msg.name, msg.args || {});
+      reply(r.ok ? 200 : 422, r.ok ? { result: r.result } : { error: r.error });
+    });
+  });
+  claudeServer.listen(0, '127.0.0.1', () => {
+    fs.writeFileSync(linkFile(), JSON.stringify({ port: claudeServer.address().port, token: claudeToken }), { mode: 0o600 });
+  });
+}
+function stopClaudeLink() {
+  claudeServer?.close(); claudeServer = null; claudeToken = null;
+  fs.rmSync(linkFile(), { force: true });
+}
+ipcMain.on('claude-reply', (_e, id, r) => pendingClaude.get(id)?.(r));
+
 // ---------------------------------------------------------------- IPC
 function handle(channel, fn) { ipcMain.handle(channel, (_e, ...args) => fn(...args)); }
 handle('focus:get', () => focusSnapshot());
@@ -241,10 +296,16 @@ handle('pin:verify', (pin) => verifyPin(pin));
 handle('notify', (title, body) => notify(String(title), String(body)));
 handle('app:quit', () => doQuit());
 handle('app:resetAll', () => {
-  data = {}; fs.rmSync(dataFile(), { force: true }); loadData(); closeLocks(); applyLoginItem(); saveData(true);
+  stopClaudeLink(); data = {}; fs.rmSync(dataFile(), { force: true }); loadData(); closeLocks(); applyLoginItem(); saveData(true);
 });
 handle('app:setLanguage', (tag) => { data.lang = String(tag); saveData(); });
 handle('app:labels', (l) => { labels = { ...labels, ...l }; updateTray(); });
+handle('claude:get', () => ({ enabled: !!data.claudeLink }));
+handle('claude:set', (on) => {
+  data.claudeLink = !!on; saveData(true);
+  if (data.claudeLink) startClaudeLink(); else stopClaudeLink();
+  return { enabled: data.claudeLink };
+});
 handle('update:get', () => update);
 handle('update:check', () => { if (canUpdate()) autoUpdater.checkForUpdates().catch(() => {}); return update; });
 handle('update:install', () => {
@@ -267,8 +328,8 @@ handle('lock:unlock15', () => {
 
 // ---------------------------------------------------------------- start
 app.on('second-instance', showWindow);
-app.on('window-all-closed', () => { if (!data.settings.enabled) doQuit(); });
-app.on('before-quit', () => { quitting = true; saveData(true); });
+app.on('window-all-closed', () => { if (!data.settings.enabled && !data.claudeLink) doQuit(); });
+app.on('before-quit', () => { quitting = true; saveData(true); stopClaudeLink(); });
 powerMonitor.on('resume', () => { data.tracker = { ...data.tracker, lastTick: Date.now() }; });
 /** Windows is shutting down or logging off: never block it. */
 function sessionEnding() { quitting = true; saveData(true); closeLocks(); }
@@ -281,6 +342,7 @@ app.whenReady().then(() => {
   createTray();
   applyLoginItem();
   setupUpdates();
+  if (data.claudeLink) startClaudeLink();
   const redoLocks = () => { if (lockState) { const st = lockState; closeLocks(); showLocks(st); } };
   screen.on('display-added', redoLocks);
   screen.on('display-removed', redoLocks);
