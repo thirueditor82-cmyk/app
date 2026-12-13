@@ -6,11 +6,11 @@ from ui_lib import *
 adb("logcat", "-c")
 adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity")
 time.sleep(6)
-shot("launch")
+shot("launch")                          # onboarding starts with the language
+tap("English"); time.sleep(3); shot("intro1")
 tap("Next"); shot("intro2")
 tap("Next"); shot("intro3")
-tap("Get started"); shot("after-get-started")
-tap("English"); time.sleep(3); shot("after-language")
+tap("Get started"); shot("profile")
 if tap_class("android.widget.EditText"):
     adb("shell", "input", "text", "Thiru")
     adb("shell", "input", "keyevent", "111")  # hide keyboard

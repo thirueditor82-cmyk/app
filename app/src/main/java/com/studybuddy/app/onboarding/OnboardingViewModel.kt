@@ -13,7 +13,8 @@ import javax.inject.Inject
 
 /** Onboarding steps, in order. Intro has 3 pages inside it. */
 /** SET_PIN comes last: the parent PIN that protects Focus Guard (needed to turn it off or loosen limits). */
-enum class OnboardingStep { INTRO, LANGUAGE, PROFILE, PERM_USAGE, PERM_OVERLAY, PERM_NOTIFICATIONS, SET_PIN }
+/** Language comes first, so the welcome pages and everything after are in the learner's language. */
+enum class OnboardingStep { LANGUAGE, INTRO, PROFILE, PERM_USAGE, PERM_OVERLAY, PERM_NOTIFICATIONS, SET_PIN }
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
@@ -23,10 +24,14 @@ class OnboardingViewModel @Inject constructor(
 ) : ViewModel() {
 
     // SavedStateHandle keeps progress when the activity is recreated for a language change.
-    val step: StateFlow<OnboardingStep> = handle.getStateFlow("step", OnboardingStep.INTRO)
+    val step: StateFlow<OnboardingStep> = handle.getStateFlow("step", OnboardingStep.LANGUAGE)
     val name: StateFlow<String> = handle.getStateFlow("name", "")
     val level: StateFlow<String> = handle.getStateFlow("level", "")
-    val language: StateFlow<String> = handle.getStateFlow("language", "en")
+    // Pre-selects the phone's language when Study Buddy has it.
+    val language: StateFlow<String> = handle.getStateFlow(
+        "language",
+        java.util.Locale.getDefault().language.takeIf { tag -> Languages.all.any { it.tag == tag } } ?: "en",
+    )
 
     fun next() {
         val all = OnboardingStep.entries
@@ -45,7 +50,7 @@ class OnboardingViewModel @Inject constructor(
 
     fun chooseLanguage(tag: String) {
         handle["language"] = tag
-        handle["step"] = OnboardingStep.PROFILE
+        handle["step"] = OnboardingStep.INTRO
         viewModelScope.launch { settings.setLanguage(tag) }
         Languages.apply(tag) // recreates the activity in the new language
     }

@@ -88,7 +88,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun OnboardingScreen(onFinished: () -> Unit, vm: OnboardingViewModel = hiltViewModel()) {
     val step by vm.step.collectAsStateWithLifecycle()
-    BackHandler(enabled = step != OnboardingStep.INTRO) { vm.back() }
+    BackHandler(enabled = step != OnboardingStep.LANGUAGE) { vm.back() }
 
     Box(Modifier.fillMaxSize().background(SbTheme.colors.background).systemBarsPadding().imePadding()) {
         AnimatedContent(
@@ -97,7 +97,10 @@ fun OnboardingScreen(onFinished: () -> Unit, vm: OnboardingViewModel = hiltViewM
             label = "onboarding",
         ) { s ->
             when (s) {
-                OnboardingStep.INTRO -> IntroPages(onDone = vm::next)
+                OnboardingStep.INTRO -> {
+                    val lang by vm.language.collectAsStateWithLifecycle()
+                    IntroPages(languageName = Languages.find(lang).nativeName, onChangeLanguage = vm::back, onDone = vm::next)
+                }
                 OnboardingStep.LANGUAGE -> LanguageStep(vm)
                 OnboardingStep.PROFILE -> ProfileStep(vm)
                 OnboardingStep.PERM_USAGE -> PermissionStep(PermissionKind.USAGE, vm::next)
@@ -113,7 +116,7 @@ private data class IntroPage(val icon: ImageVector, val title: Int, val body: In
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun IntroPages(onDone: () -> Unit) {
+private fun IntroPages(languageName: String, onChangeLanguage: () -> Unit, onDone: () -> Unit) {
     val pages = listOf(
         IntroPage(Icons.Outlined.AutoAwesome, R.string.intro1_title, R.string.intro1_body),
         IntroPage(Icons.Outlined.Layers, R.string.intro2_title, R.string.intro2_body),
@@ -126,6 +129,8 @@ private fun IntroPages(onDone: () -> Unit) {
             LogoTile(36.dp)
             Spacer(Modifier.width(10.dp))
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge, color = SbTheme.colors.text)
+            Spacer(Modifier.weight(1f))
+            SbTextButton("🌐 $languageName", onChangeLanguage)
         }
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
             val p = pages[page]
