@@ -1,0 +1,83 @@
+# Tests and deploys the Supabase backend: database tables (backups, AI limits), the downloads bucket,
+# anonymous sign-ins and the "ask-buddy" Edge Function that talks to Gemini.
+# Needs three repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_ACCESS_TOKEN  – personal access token from supabase.com/dashboard/account/tokens
+#   SUPABASE_PROJECT_REF   – the project id, e.g. "abcdefghijklmnop" from https://abcdefghijklmnop.supabase.co
+#   GEMINI_API_KEY         – from aistudio.google.com/apikey (stays on Supabase, never in the apps)
+# Without them only the tests run.
+name: Supabase backend
+on:
+  push:
+    paths:
+      - 'supabase/**'
+      - 'app/src/main/java/com/studybuddy/app/ai/SystemPrompt.kt'
+      - '.github/workflows/supabase.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      API: https://api.supabase.com/v1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Refresh the tutor prompt from the Android app
+        run: node supabase/gen-prompt.mjs
+      - name: Test the Edge Function
+        working-directory: supabase/functions/ask-buddy
+        run: |
+          deno check index.ts
+          deno test --allow-net --allow-env .
+      - name: Check secrets
+        id: have
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$REF" ] && [ -n "$GEMINI_API_KEY" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Supabase secrets not set – tests ran, nothing was deployed."
+          fi
+      - name: Apply database changes
+        if: steps.have.outputs.ok == 'true'
+        run: |
+          for f in supabase/migrations/*.sql; do
+            echo "Applying $f"
+            jq -Rs '{query: .}' "$f" | curl -sSf -X POST "$API/projects/$REF/database/query" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+              --data-binary @- > /dev/null
+          done
+      - name: Turn on anonymous sign-ins (so Buddy works before you make an account)
+        if: steps.have.outputs.ok == 'true'
+        run: |
+          curl -sSf -X PATCH "$API/projects/$REF/config/auth" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+            -d '{"external_anonymous_users_enabled": true}' > /dev/null
+      - name: Store the Gemini key on Supabase
+        if: steps.have.outputs.ok == 'true'
+        run: |
+          jq -n --arg k "$GEMINI_API_KEY" '[{name: "GEMINI_API_KEY", value: $k}]' | \
+            curl -sSf -X POST "$API/projects/$REF/secrets" \
+              -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+              --data-binary @- > /dev/null
+      - uses: supabase/setup-cli@v1
+        if: steps.have.outputs.ok == 'true'
+        with:
+          version: latest
+      - name: Deploy ask-buddy
+        if: steps.have.outputs.ok == 'true'
+        run: supabase functions deploy ask-buddy --project-ref "$REF" --use-api
+      - name: Smoke test (a signed-out call must be refused)
+        if: steps.have.outputs.ok == 'true'
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "https://$REF.supabase.co/functions/v1/ask-buddy" -d '{}')
+          echo "ask-buddy answered $code"
+          [ "$code" = "401" ]
