@@ -22,17 +22,24 @@ const root = document.getElementById('app');
 
 function boot() {
   const d = store.get();
-  setLang(d.language);
+  if (!d.onboarded && !d.languageChosen) {
+    // First run: start in the computer's language when Study Buddy has it.
+    const sys = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    if (LANGUAGES.some((l) => l.tag === sys)) store.update((x) => { x.language = sys; });
+  }
+  setLang(store.get().language);
   applyTheme(d.theme);
   window.addEventListener('hashchange', render);
   desktop.onQuitRequest?.(() => guardQuit());
   desktop.onFocusChanged?.(() => { if (location.hash.startsWith('#/focus')) render(); else renderSidebarStatus(); });
+  desktop.onUpdate?.((u) => { updateInfo = u; drawUpdateBox(); if (location.hash.startsWith('#/settings')) render(); });
+  desktop.getUpdate?.().then((u) => { updateInfo = u; drawUpdateBox(); });
   startBackgroundJobs();
   render();
 }
 
 // ---------------------------------------------------------------- onboarding
-let onbStep = 'intro';
+let onbStep = 'language'; // language first, so everything after it is in the learner's language
 function renderOnboarding() {
   root.replaceChildren();
   const d = store.get();
@@ -42,14 +49,17 @@ function renderOnboarding() {
 
   if (onbStep === 'intro') {
     const items = [['chat', 'intro1_title', 'intro1_body'], ['tools', 'intro2_title', 'intro2_body'], ['shield', 'intro3_title', 'dg_how_title']];
-    wrap.append(h('img', { class: 'full-logo', src: 'img/logo.png', alt: t('app_name') }), h('div', { class: 'intro-grid' }, items.map(([ic, ti, bo], i) => h('div', { class: 'intro-card' },
+    const current = LANGUAGES.find((l) => l.tag === getLang());
+    wrap.append(
+      h('div', { class: 'onb-top' }, button(`${t('language')}: ${current.native}`, () => { onbStep = 'language'; render(); }, { kind: 'text', icon: 'globe' })),
+      h('img', { class: 'full-logo', src: 'img/logo.png', alt: t('app_name') }), h('div', { class: 'intro-grid' }, items.map(([ic, ti, bo], i) => h('div', { class: 'intro-card' },
       h('div', { class: 'illus' }, icon(ic)), h('h2', {}, t(ti)), h('p', { class: 'muted' }, i === 2 ? t('dg_focus_off_sub') : t(bo))))),
-    button(t('get_started'), () => { onbStep = 'language'; render(); }, { kind: 'primary big' }));
+    button(t('get_started'), () => { onbStep = 'profile'; render(); }, { kind: 'primary big' }));
   } else if (onbStep === 'language') {
     wrap.append(logo, h('h1', {}, t('choose_language')), h('p', { class: 'muted' }, t('choose_language_body')),
       h('div', { class: 'lang-grid' }, LANGUAGES.map((l) => h('button', {
         class: 'lang-card' + (l.tag === d.language ? ' selected' : ''), type: 'button',
-        onclick: () => { store.update((x) => { x.language = l.tag; }); setLang(l.tag); desktop.setLanguage?.(l.tag); onbStep = 'profile'; render(); },
+        onclick: () => { store.update((x) => { x.language = l.tag; x.languageChosen = true; }); setLang(l.tag); desktop.setLanguage?.(l.tag); onbStep = 'intro'; render(); },
       }, h('div', { class: 'lang-native' }, l.native), l.native !== l.english ? h('div', { class: 'muted' }, l.english) : null))));
   } else if (onbStep === 'profile') {
     const name = h('input', { class: 'input', value: d.profile.name, placeholder: t('your_name'), maxlength: 40, autofocus: true });
@@ -82,6 +92,17 @@ function renderOnboarding() {
 
 // ---------------------------------------------------------------- shell
 let sidebarStatus = null;
+let updateBox = null;
+export let updateInfo = { status: 'unavailable' };
+
+/** "Version x is ready · Restart to update", shown in the sidebar once an update has downloaded. */
+function drawUpdateBox() {
+  if (!updateBox) return;
+  if (updateInfo.status !== 'ready') { updateBox.replaceChildren(); updateBox.hidden = true; return; }
+  updateBox.hidden = false;
+  updateBox.replaceChildren(h('div', { class: 'row-title' }, t('dg_update_ready', updateInfo.version)),
+    button(t('dg_update_restart'), () => desktop.installUpdate(), { kind: 'primary', icon: 'refresh' }));
+}
 let searchText = '';
 
 let labelsLang = null;
@@ -138,6 +159,8 @@ function sidebar(page, arg) {
   drawList();
   sidebarStatus = h('a', { class: 'focus-pill', href: '#/focus' });
   renderSidebarStatus();
+  updateBox = h('div', { class: 'update-box', hidden: true });
+  drawUpdateBox();
   return h('aside', { class: 'sidebar' },
     h('div', { class: 'brand' }, h('img', { class: 'logo', src: 'img/mascot.png', alt: '' }), h('span', { class: 'brand-name' }, t('app_name'))),
     button(t('new_chat'), () => { location.hash = '#/chat'; render(); }, { kind: 'primary', icon: 'plus' }),
@@ -147,7 +170,7 @@ function sidebar(page, arg) {
       nav('#/focus', 'shield', t('focus_guard'), page === 'focus'),
       nav('#/reports', 'chart', t('reports'), page === 'reports'),
       nav('#/settings', 'gear', t('settings'), page === 'settings')),
-    search, list, sidebarStatus);
+    search, list, updateBox, sidebarStatus);
 }
 
 export async function renderSidebarStatus() {

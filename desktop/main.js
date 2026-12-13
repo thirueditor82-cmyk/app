@@ -9,6 +9,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
 const rules = require('./src/shared/focusRules.js');
+const { autoUpdater } = require('electron-updater');
 
 const RENDERER = path.join(__dirname, 'dist', 'renderer');
 const ICON = path.join(__dirname, 'assets', 'icon.png');
@@ -196,6 +197,29 @@ function closeLocks() {
   locks = [];
 }
 
+// ---------------------------------------------------------------- automatic updates
+// The installed app checks the "desktop-latest" GitHub release (latest.yml) and downloads new
+// versions in the background; they install when the app restarts. The portable .exe can't update itself.
+const canUpdate = () => app.isPackaged && !process.env.PORTABLE_EXECUTABLE_DIR && process.platform === 'win32';
+let update = { status: canUpdate() ? 'idle' : 'unavailable', version: null };
+function setUpdate(next) {
+  update = { ...update, ...next };
+  if (win && !win.isDestroyed()) win.webContents.send('update-status', update);
+}
+function setupUpdates() {
+  if (!canUpdate()) return;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('checking-for-update', () => { if (update.status !== 'ready') setUpdate({ status: 'checking' }); });
+  autoUpdater.on('update-available', (i) => setUpdate({ status: 'downloading', version: i.version }));
+  autoUpdater.on('update-not-available', () => { if (update.status !== 'ready') setUpdate({ status: 'current' }); });
+  autoUpdater.on('update-downloaded', (i) => setUpdate({ status: 'ready', version: i.version }));
+  autoUpdater.on('error', (e) => { console.error('update failed', e); if (update.status !== 'ready') setUpdate({ status: 'error' }); });
+  const check = () => autoUpdater.checkForUpdates().catch(() => {});
+  setTimeout(check, 10_000);
+  setInterval(check, 4 * 3600_000);
+}
+
 // ---------------------------------------------------------------- IPC
 function handle(channel, fn) { ipcMain.handle(channel, (_e, ...args) => fn(...args)); }
 handle('focus:get', () => focusSnapshot());
@@ -221,6 +245,13 @@ handle('app:resetAll', () => {
 });
 handle('app:setLanguage', (tag) => { data.lang = String(tag); saveData(); });
 handle('app:labels', (l) => { labels = { ...labels, ...l }; updateTray(); });
+handle('update:get', () => update);
+handle('update:check', () => { if (canUpdate()) autoUpdater.checkForUpdates().catch(() => {}); return update; });
+handle('update:install', () => {
+  if (update.status !== 'ready') return;
+  quitting = true; saveData(true); closeLocks();
+  autoUpdater.quitAndInstall(true, true); // silent install, then start Study Buddy again
+});
 ipcMain.on('app:version', (e) => { e.returnValue = app.getVersion(); });
 
 handle('lock:getState', () => lockPayload());
@@ -249,6 +280,7 @@ app.whenReady().then(() => {
   createWindow(!hidden);
   createTray();
   applyLoginItem();
+  setupUpdates();
   const redoLocks = () => { if (lockState) { const st = lockState; closeLocks(); showLocks(st); } };
   screen.on('display-added', redoLocks);
   screen.on('display-removed', redoLocks);

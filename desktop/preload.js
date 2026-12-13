@@ -16,6 +16,10 @@ contextBridge.exposeInMainWorld('desktop', {
   resetAll: call('app:resetAll'),
   setLanguage: call('app:setLanguage'),
   setLabels: call('app:labels'),
+  getUpdate: call('update:get'),
+  checkUpdate: call('update:check'),
+  installUpdate: call('update:install'),
+  onUpdate: (cb) => ipcRenderer.on('update-status', (_e, u) => cb(u)),
   onQuitRequest: (cb) => ipcRenderer.on('quit-request', () => cb()),
   onFocusChanged: (cb) => ipcRenderer.on('focus-changed', () => cb()),
 });

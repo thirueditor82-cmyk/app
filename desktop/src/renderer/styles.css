@@ -115,6 +115,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .conv:hover .icon-btn, .conv .icon-btn:focus-visible { opacity: 1; }
 .conv .icon-btn .icon { width: 16px; height: 16px; }
 .conv-title { flex: 1; padding: 7px 8px; color: var(--text); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+.update-box { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: var(--accent-tint); border: 1px solid var(--mint-border); font-size: 14px; }
 .focus-pill { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); text-decoration: none; font-size: 13px; }
 .focus-pill.on { color: var(--accent-dark); border-color: var(--mint-border); background: var(--accent-tint); }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -131,7 +132,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .onboarding { margin: auto; width: min(760px, 92vw); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; padding: 40px 0; overflow-y: auto; max-height: 100%; }
 .onboarding > .input, .onboarding > .chips, .onboarding > .field-label { width: min(520px, 100%); text-align: left; }
 .onboarding > .chips { justify-content: flex-start; }
-.intro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 12px 0 18px; }
+.onb-top { align-self: flex-end; margin-bottom: -8px; }
+.intro-grid { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 12px 0 18px; }
 .intro-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 22px 18px; }
 .intro-card h2 { font-size: 18px; margin: 12px 0 6px; }
 .intro-card p { font-size: 14px; margin: 0; }

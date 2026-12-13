@@ -19,6 +19,10 @@ const fallback = (() => {
     async quit() {},
     async resetAll() { localStorage.removeItem(KEY); },
     async setLanguage() {},
+    async getUpdate() { return { status: 'unavailable' }; },
+    async checkUpdate() { return { status: 'unavailable' }; },
+    async installUpdate() {},
+    onUpdate() {},
     onQuitRequest() {},
     onFocusChanged() {},
   };

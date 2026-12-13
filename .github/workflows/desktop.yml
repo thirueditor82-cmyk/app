@@ -47,6 +47,8 @@ jobs:
           NODE_ENV: production
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: npm run dist
+      - name: Check the update files exist
+        run: ls -la release && test -f release/latest.yml && test -f release/StudyBuddy-Setup.exe.blockmap
       - uses: actions/upload-artifact@v4
         with:
           name: StudyBuddy-Windows
@@ -64,9 +66,11 @@ jobs:
           make_latest: false
           body: |
             Study Buddy for Windows, build ${{ github.run_number }}.
-            - StudyBuddy-Setup.exe: installs Study Buddy for this Windows user (Start menu + desktop shortcut).
+            - StudyBuddy-Setup.exe: installs Study Buddy for this Windows user (Start menu + desktop shortcut). The installed app updates itself.
             - StudyBuddy-Portable.exe: runs without installing.
             Windows may show "Windows protected your PC" because the app isn't code-signed: click More info → Run anyway.
           files: |
             desktop/release/StudyBuddy-Setup.exe
+            desktop/release/StudyBuddy-Setup.exe.blockmap
             desktop/release/StudyBuddy-Portable.exe
+            desktop/release/latest.yml

@@ -5,7 +5,7 @@ import { t, setLang, getLang, LANGUAGES } from './i18n.js';
 import { h, icon, button, chip, chipRow, switchRow, card, sectionLabel, toast, dialog, confirmDialog, askPin, askNewPin, minutesLabel, prettyDate } from './ui.js';
 import { desktop } from './bridge.js';
 import { todayIso, isoFromDay, dayNumber, streak } from '../shared/logic.mjs';
-import { LEVELS, render, renderSidebarStatus } from './app.js';
+import { LEVELS, render, renderSidebarStatus, updateInfo } from './app.js';
 
 const verifyPin = (p) => desktop.verifyPin(p);
 
@@ -208,7 +208,22 @@ export async function renderSettings(view) {
     }, { kind: 'danger', icon: 'trash' })));
 
   // About
-  body.append(sectionLabel(t('about')), card(h('p', { class: 'muted pre' }, t('about_body', desktop.version || '1.0.0'))));
+  body.append(sectionLabel(t('about')), card(h('p', { class: 'muted pre' }, t('about_body', desktop.version || '1.0.0')), updateRow()));
+}
+
+/** Update status and a "Check for updates" button (installed app only). */
+function updateRow() {
+  const u = updateInfo;
+  if (u.status === 'unavailable') return desktop.isDesktop ? h('p', { class: 'muted small' }, t('dg_update_portable')) : null;
+  const text = {
+    checking: t('dg_update_checking'), downloading: t('dg_update_downloading', u.version || ''),
+    current: t('dg_update_current'), error: t('dg_update_error'), ready: t('dg_update_ready', u.version || ''),
+  }[u.status];
+  return h('div', { class: 'row-actions' },
+    u.status === 'ready'
+      ? button(t('dg_update_restart'), () => desktop.installUpdate(), { kind: 'primary', icon: 'refresh' })
+      : button(t('dg_check_updates'), () => desktop.checkUpdate(), { kind: 'secondary', icon: 'refresh', disabled: u.status === 'checking' || u.status === 'downloading' }),
+    text ? h('span', { class: 'muted small' }, text) : null);
 }
 
 function editProfile() {

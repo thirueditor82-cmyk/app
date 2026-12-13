@@ -64,6 +64,15 @@
     },
     "portable": {
       "artifactName": "StudyBuddy-Portable.exe"
-    }
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://github.com/thirueditor82-cmyk/app/releases/download/desktop-latest"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

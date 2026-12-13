@@ -53,6 +53,7 @@ export const ICONS = {
   skip: P('<path d="M5 4l10 8-10 8zM19 5v14"/>'),
   check: P('<path d="M20 6 9 17l-5-5"/>'),
   search: P('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'),
+  globe: P('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
   close: P('<path d="M18 6 6 18M6 6l12 12"/>'),
 };
 export const icon = (name, cls = 'icon') => h('span', { class: cls, html: ICONS[name] || '' });
