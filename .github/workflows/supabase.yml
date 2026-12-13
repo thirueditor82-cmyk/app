@@ -1,5 +1,6 @@
-# Tests and deploys the Supabase backend: database tables (backups, AI limits), the downloads bucket,
-# anonymous sign-ins and the "ask-buddy" Edge Function that talks to Gemini.
+# Tests and deploys the Supabase backend: database tables (backups, AI limits, Claude connector),
+# the downloads bucket, anonymous sign-ins, the "ask-buddy" Edge Function that talks to Gemini and
+# the "claude-connector" function (Study Buddy as a custom connector in Claude's apps).
 # Needs three repository secrets (Settings → Secrets and variables → Actions):
 #   SUPABASE_ACCESS_TOKEN  – personal access token from supabase.com/dashboard/account/tokens
 #   SUPABASE_PROJECT_REF   – the project id, e.g. "abcdefghijklmnop" from https://abcdefghijklmnop.supabase.co
@@ -33,11 +34,12 @@ jobs:
           deno-version: v2.x
       - name: Refresh the tutor prompt from the Android app
         run: node supabase/gen-prompt.mjs
-      - name: Test the Edge Function
-        working-directory: supabase/functions/ask-buddy
+      - name: Test the Edge Functions
+        working-directory: supabase/functions
         run: |
-          deno check index.ts
-          deno test --allow-net --allow-env .
+          for f in ask-buddy claude-connector; do
+            (cd $f && deno check index.ts && deno test --allow-net --allow-env .)
+          done
       - name: Check secrets
         id: have
         run: |
@@ -72,12 +74,17 @@ jobs:
         if: steps.have.outputs.ok == 'true'
         with:
           version: latest
-      - name: Deploy ask-buddy
+      - name: Deploy the functions
         if: steps.have.outputs.ok == 'true'
-        run: supabase functions deploy ask-buddy --project-ref "$REF" --use-api
+        run: |
+          supabase functions deploy ask-buddy --project-ref "$REF" --use-api
+          supabase functions deploy claude-connector --project-ref "$REF" --use-api
       - name: Smoke test (a signed-out call must be refused)
         if: steps.have.outputs.ok == 'true'
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "https://$REF.supabase.co/functions/v1/ask-buddy" -d '{}')
           echo "ask-buddy answered $code"
           [ "$code" = "401" ]
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "https://$REF.supabase.co/functions/v1/claude-connector/unknown" -d '{}')
+          echo "claude-connector answered $code to an unknown link"
+          [ "$code" = "404" ]

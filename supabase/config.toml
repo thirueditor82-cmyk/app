@@ -4,3 +4,7 @@ project_id = "study-buddy"
 [functions.ask-buddy]
 # The function checks the user itself (so new publishable keys work too).
 verify_jwt = false
+
+[functions.claude-connector]
+# Claude calls this without a Supabase login; the secret in the URL identifies the account.
+verify_jwt = false
