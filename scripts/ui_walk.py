@@ -20,6 +20,11 @@ for i in range(3):
     if not tap("Skip for now", required=False):
         tap("Next", required=False)
     shot(f"perm-{i + 1}")
+shot("pin-step")
+for _ in range(2):                      # choose the parent PIN, then confirm it
+    for d in "1234":
+        tap(d, required=False, tries=2)
+    time.sleep(1)
 time.sleep(4); shot("final")
 # Restart the app to check it opens on chat, not onboarding again.
 adb("shell", "am", "force-stop", PKG)

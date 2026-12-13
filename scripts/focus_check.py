@@ -48,6 +48,17 @@ for minute in range(1, 8):
 else:
     print("!!! LOCK SCREEN NEVER SHOWN")
 print(u.adb("shell", "dumpsys", "activity", "services", PKG)[:1500])
+
+# Turning Focus Guard off must ask for the parent PIN.
+u.adb("shell", "am", "force-stop", PKG)
+u.adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity"); time.sleep(5)
+u.tap("Chat history"); u.tap("Focus Guard", index=-1); time.sleep(2)
+u.tap("Watching distracting apps and breaks"); time.sleep(2); u.shot("fg-off-asks-pin")
+print("PIN ASKED TO TURN OFF" if u.find("Enter parent PIN") else "!!! NO PIN ASKED TO TURN OFF")
+for d in "1234":
+    u.tap(d, required=False, tries=2)
+time.sleep(2); u.shot("fg-off-after-pin")
+print("FOCUS GUARD OFF" if u.find("Turn on to limit distracting apps") else "!!! FOCUS GUARD STILL ON")
 log = u.adb("logcat", "-d", "-s", "FocusGuard:*", "AndroidRuntime:E")
 print("===== FocusGuard log (last 60 lines) =====")
 print("\n".join(log.splitlines()[-60:]))

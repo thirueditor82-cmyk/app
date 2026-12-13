@@ -342,4 +342,6 @@
         <item>Mueve el cuerpo: un paseo corto calma la mente.</item>
         <item>Habla con alguien de confianza si te sientes desbordado. No estás solo.</item>
     </string-array>
+    <string name="onb_pin_title">Crea un PIN parental</string>
+    <string name="onb_pin_body">Este PIN de 4 dígitos protege Focus Guard. Se necesita para desactivarlo, suavizar límites o desbloquear una app antes de tiempo. Debe elegirlo un padre o madre y mantenerlo en secreto.</string>
 </resources>

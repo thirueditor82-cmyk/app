@@ -104,28 +104,33 @@ fun PinDialog(title: String, verify: suspend (String) -> Boolean, onSuccess: () 
     )
 }
 
-/** Creates a new PIN: enter it twice. */
+/** Creates a new PIN: enter it, then enter it again to confirm. Calls [onSet] when both match. */
 @Composable
-fun SetPinDialog(onSet: (String) -> Unit, onDismiss: () -> Unit) {
+fun NewPinPad(onSet: (String) -> Unit, modifier: Modifier = Modifier) {
     var first by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val mismatch = stringResource(R.string.pins_dont_match)
+    PinPad(
+        stringResource(if (first == null) R.string.choose_pin else R.string.confirm_pin), error,
+        onComplete = { pin ->
+            val f = first
+            when {
+                f == null -> { first = pin; error = null }
+                f == pin -> onSet(pin)
+                else -> { first = null; error = mismatch }
+            }
+        },
+        modifier = modifier,
+    )
+}
+
+/** Creates a new PIN in a dialog. */
+@Composable
+fun SetPinDialog(onSet: (String) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = SbTheme.colors.background,
-        text = {
-            PinPad(
-                stringResource(if (first == null) R.string.choose_pin else R.string.confirm_pin), error,
-                onComplete = { pin ->
-                    val f = first
-                    when {
-                        f == null -> { first = pin; error = null }
-                        f == pin -> onSet(pin)
-                        else -> { first = null; error = mismatch }
-                    }
-                },
-            )
-        },
+        text = { NewPinPad(onSet) },
         confirmButton = {},
         dismissButton = { SbTextButton(stringResource(R.string.cancel), onDismiss) },
     )

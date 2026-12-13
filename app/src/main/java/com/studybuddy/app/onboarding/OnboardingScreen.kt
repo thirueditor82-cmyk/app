@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Icon
@@ -66,6 +67,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.studybuddy.app.R
 import com.studybuddy.app.core.notifications.Notifications
 import com.studybuddy.app.focusguard.FocusPermissions
+import com.studybuddy.app.focusguard.pin.NewPinPad
 import com.studybuddy.app.settings.Languages
 import com.studybuddy.app.settings.Levels
 import com.studybuddy.app.ui.components.LogoTile
@@ -95,7 +97,8 @@ fun OnboardingScreen(onFinished: () -> Unit, vm: OnboardingViewModel = hiltViewM
                 OnboardingStep.PROFILE -> ProfileStep(vm)
                 OnboardingStep.PERM_USAGE -> PermissionStep(PermissionKind.USAGE, vm::next)
                 OnboardingStep.PERM_OVERLAY -> PermissionStep(PermissionKind.OVERLAY, vm::next)
-                OnboardingStep.PERM_NOTIFICATIONS -> PermissionStep(PermissionKind.NOTIFICATIONS) { vm.finish(onFinished) }
+                OnboardingStep.PERM_NOTIFICATIONS -> PermissionStep(PermissionKind.NOTIFICATIONS, vm::next)
+                OnboardingStep.SET_PIN -> PinStep { pin -> vm.setPinAndFinish(pin, onFinished) }
             }
         }
     }
@@ -196,6 +199,32 @@ private fun LanguageStep(vm: OnboardingViewModel) {
                 }
             }
         }
+    }
+}
+
+/** Last step: a parent creates the PIN that protects Focus Guard, then the app opens. */
+@Composable
+private fun PinStep(onSet: (String) -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Sb.ScreenPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Spacer(Modifier.height(16.dp))
+        Box(Modifier.size(72.dp).clip(CircleShape).background(SbTheme.colors.accentTint), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.Lock, null, tint = SbTheme.colors.accent, modifier = Modifier.size(36.dp))
+        }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            stringResource(R.string.onb_pin_title), style = MaterialTheme.typography.headlineMedium,
+            color = SbTheme.colors.text, textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(R.string.onb_pin_body), style = MaterialTheme.typography.bodyMedium,
+            color = SbTheme.colors.textMuted, textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(24.dp))
+        NewPinPad(onSet)
     }
 }
 

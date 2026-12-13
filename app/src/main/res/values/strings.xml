@@ -348,4 +348,6 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
+    <string name="onb_pin_title">Set a parent PIN</string>
+    <string name="onb_pin_body">This 4-digit PIN protects Focus Guard. It\'s needed to turn Focus Guard off, loosen limits or unlock an app early. A parent should choose it and keep it secret.</string>
 </resources>
