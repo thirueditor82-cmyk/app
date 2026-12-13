@@ -372,4 +372,20 @@
     <string name="backup_delete">Borrar copia en la nube</string>
     <string name="backup_delete_confirm">¿Borrar la copia guardada en tu cuenta? Los datos de este dispositivo se conservan.</string>
     <string name="error_limit">¡Hoy le has preguntado mucho a Buddy! El límite diario se reinicia mañana.</string>
+    <string name="claude_section">Claude</string>
+    <string name="claude_connect">Conectar Claude</string>
+    <string name="claude_sign_in_first">Inicia sesión primero</string>
+    <string name="claude_need_account">Claude lee tu progreso desde tu copia en la nube, así que necesitas una cuenta. Inicia sesión (o crea una cuenta) y vuelve aquí.</string>
+    <string name="claude_show_link">Tu enlace para Claude</string>
+    <string name="claude_connected">Conectado</string>
+    <string name="claude_disconnect">Desconectar Claude</string>
+    <string name="claude_disconnect_confirm">Claude ya no podrá ver ni cambiar nada en Study Buddy. Puedes volver a conectarlo más tarde con un enlace nuevo.</string>
+    <string name="claude_disconnected">Claude desconectado</string>
+    <string name="claude_body">Usa Study Buddy desde la app de Claude en tu teléfono u ordenador. Claude puede leer tus exámenes, horario, tarjetas y progreso desde tu última copia, y puede añadir exámenes, tarjetas y un horario nuevo, que aparecen aquí la próxima vez que abras Study Buddy. Claude nunca ve tus chats con Buddy ni los datos de Focus Guard y uso de apps.</string>
+    <string name="claude_link_title">Añadir Study Buddy a Claude</string>
+    <string name="claude_link_steps">1. Pulsa Copiar enlace.\n2. En un navegador (en este teléfono o en un ordenador), abre claude.ai e inicia sesión. Ve a Configuración → Conectores → Añadir conector personalizado.\n3. Llámalo Study Buddy, pega el enlace como URL del servidor y pulsa Añadir.\n4. En la app de Claude, empieza un chat, abre el menú de herramientas y comprueba que Study Buddy está activado. Luego pregunta: «¿Cómo van mis estudios esta semana?»\n\nSi no ves «Añadir conector personalizado», puede que tu plan de Claude no lo incluya.</string>
+    <string name="claude_link_private">Mantén este enlace en privado: cualquiera que lo tenga puede ver tu plan de estudio. Si se comparte, desconecta y vuelve a conectar para obtener uno nuevo.</string>
+    <string name="claude_copy">Copiar enlace</string>
+    <string name="claude_copied">Enlace copiado</string>
+    <string name="claude_synced">Los cambios de Claude se añadieron a Study Buddy</string>
 </resources>

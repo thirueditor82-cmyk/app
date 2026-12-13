@@ -372,4 +372,20 @@
     <string name="backup_delete">கிளவுட் காப்புப்பிரதியை நீக்கு</string>
     <string name="backup_delete_confirm">உங்கள் கணக்கில் உள்ள காப்புப்பிரதியை நீக்கவா? இந்தச் சாதனத்தில் உள்ள தரவு அப்படியே இருக்கும்.</string>
     <string name="error_limit">இன்று Buddy-யிடம் நிறைய கேட்டுவிட்டீர்கள்! தினசரி வரம்பு நாளை மீண்டும் தொடங்கும்.</string>
+    <string name="claude_section">Claude</string>
+    <string name="claude_connect">Claude-ஐ இணை</string>
+    <string name="claude_sign_in_first">முதலில் உள்நுழையுங்கள்</string>
+    <string name="claude_need_account">Claude உங்கள் படிப்பு முன்னேற்றத்தை கிளவுட் காப்புப்பிரதியிலிருந்து படிக்கிறது, அதனால் கணக்கு தேவை. முதலில் உள்நுழையுங்கள் (அல்லது கணக்கை உருவாக்குங்கள்), பின் இங்கே திரும்புங்கள்.</string>
+    <string name="claude_show_link">உங்கள் Claude இணைப்பு</string>
+    <string name="claude_connected">இணைக்கப்பட்டது</string>
+    <string name="claude_disconnect">Claude-ஐத் துண்டி</string>
+    <string name="claude_disconnect_confirm">Claude இனி Study Buddy-இல் எதையும் படிக்கவோ மாற்றவோ முடியாது. பின்னர் புதிய இணைப்புடன் மீண்டும் இணைக்கலாம்.</string>
+    <string name="claude_disconnected">Claude துண்டிக்கப்பட்டது</string>
+    <string name="claude_body">உங்கள் ஃபோன் அல்லது கணினியில் Claude ஆப்பிலிருந்து Study Buddy-ஐப் பயன்படுத்துங்கள். Claude உங்கள் சமீபத்திய காப்புப்பிரதியிலிருந்து தேர்வுகள், கால அட்டவணை, ஃபிளாஷ்கார்டுகள், முன்னேற்றத்தைப் படிக்கலாம்; தேர்வுகள், ஃபிளாஷ்கார்டுகள், புதிய கால அட்டவணையைச் சேர்க்கலாம் — அடுத்த முறை Study Buddy-ஐத் திறக்கும்போது அவை இங்கே தோன்றும். Buddy-உடனான உங்கள் உரையாடல்களையோ Focus Guard, ஆப் பயன்பாட்டுத் தரவையோ Claude ஒருபோதும் பார்க்காது.</string>
+    <string name="claude_link_title">Study Buddy-ஐ Claude-இல் சேர்</string>
+    <string name="claude_link_steps">1. இணைப்பை நகலெடு என்பதைத் தட்டுங்கள்.\n2. ஒரு உலாவியில் (இந்த ஃபோன் அல்லது கணினியில்) claude.ai-ஐத் திறந்து உள்நுழையுங்கள். Settings → Connectors → Add custom connector-க்குச் செல்லுங்கள்.\n3. பெயராக Study Buddy என்று இட்டு, இணைப்பை சர்வர் URL-ஆக ஒட்டி, Add-ஐத் தட்டுங்கள்.\n4. Claude ஆப்பில் ஒரு உரையாடலைத் தொடங்கி, கருவிகள் மெனுவைத் திறந்து Study Buddy இயக்கத்தில் உள்ளதா எனப் பாருங்கள். பின் கேளுங்கள்: “இந்த வாரம் என் படிப்பு எப்படிப் போகிறது?”\n\n“Add custom connector” தெரியவில்லை என்றால், உங்கள் Claude திட்டத்தில் அது இல்லாமல் இருக்கலாம்.</string>
+    <string name="claude_link_private">இந்த இணைப்பைத் தனிப்பட்டதாக வைத்திருங்கள்: இது உள்ள எவரும் உங்கள் படிப்புத் திட்டத்தைப் பார்க்கலாம். பகிரப்பட்டுவிட்டால், துண்டித்து புதிய இணைப்புக்காக மீண்டும் இணையுங்கள்.</string>
+    <string name="claude_copy">இணைப்பை நகலெடு</string>
+    <string name="claude_copied">இணைப்பு நகலெடுக்கப்பட்டது</string>
+    <string name="claude_synced">Claude-இன் மாற்றங்கள் Study Buddy-இல் சேர்க்கப்பட்டன</string>
 </resources>

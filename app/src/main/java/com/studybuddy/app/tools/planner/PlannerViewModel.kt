@@ -51,16 +51,7 @@ class PlannerViewModel @Inject constructor(
 
     fun generate() = viewModelScope.launch {
         val list = dao.exams().first().map { PlanGenerator.Exam(it.subject, LocalDate.parse(it.date)) }
-        val items = PlanGenerator.generate(list, LocalDate.now(), dailyMinutes.value) { days ->
-            context.getString(
-                when {
-                    days <= 1L -> R.string.task_final_revision
-                    days <= 3L -> R.string.task_practice_test
-                    days <= 7L -> R.string.task_practice_questions
-                    else -> R.string.task_learn_new
-                },
-            )
-        }
+        val items = PlanGenerator.generate(list, LocalDate.now(), dailyMinutes.value) { days -> PlanTasks.label(context, days) }
         dao.replacePlan(items)
     }
 

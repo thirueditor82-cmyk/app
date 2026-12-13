@@ -38,6 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import android.widget.Toast
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -65,7 +73,7 @@ import com.studybuddy.app.ui.components.SettingsSwitchRow
 import com.studybuddy.app.ui.theme.SbTheme
 import com.studybuddy.app.ui.theme.ThemeMode
 
-private enum class SettingsDialog { PROFILE, LANGUAGE, LEVEL, GOAL, BREAK, PIN_SET, PIN_MANAGE, PRIVACY, DELETE, ABOUT, SIGN_IN, DELETE_BACKUP }
+private enum class SettingsDialog { PROFILE, LANGUAGE, LEVEL, GOAL, BREAK, PIN_SET, PIN_MANAGE, PRIVACY, DELETE, ABOUT, SIGN_IN, DELETE_BACKUP, CLAUDE_NEED_ACCOUNT, CLAUDE_DISCONNECT }
 
 /** Settings: profile card, then grouped cards (STUDY, APPEARANCE, FOCUS GUARD, MORE). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -82,6 +90,8 @@ fun SettingsScreen(navigator: Navigator, vm: SettingsViewModel = hiltViewModel()
     val backupPrefs by vm.backupPrefs.collectAsStateWithLifecycle()
     val busy by vm.busy.collectAsStateWithLifecycle()
     var restoreCandidate by remember { mutableStateOf<CloudBackup?>(null) }
+    val claudeLink by vm.claudeLink.collectAsStateWithLifecycle()
+    var showClaudeLink by remember { mutableStateOf<String?>(null) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     fun guarded(action: () -> Unit) { if (hasPin) pinThen = action else action() }
@@ -185,6 +195,32 @@ fun SettingsScreen(navigator: Navigator, vm: SettingsViewModel = hiltViewModel()
             )
         }
 
+        if (vm.cloudConfigured) {
+            // Claude: Study Buddy as a custom connector in the Claude app (phone or computer).
+            SectionLabel(stringResource(R.string.claude_section))
+            SbCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
+                when {
+                    !account.signedIn -> SettingsRow(
+                        stringResource(R.string.claude_connect), stringResource(R.string.claude_sign_in_first),
+                        onClick = { dialog = SettingsDialog.CLAUDE_NEED_ACCOUNT },
+                    )
+                    claudeLink == null -> SettingsRow(
+                        stringResource(R.string.claude_connect),
+                        onClick = { if (!busy) guarded { vm.connectClaude { showClaudeLink = it } } },
+                    )
+                    else -> {
+                        SettingsRow(stringResource(R.string.claude_show_link), stringResource(R.string.claude_connected), onClick = { showClaudeLink = claudeLink })
+                        CardDivider()
+                        SettingsRow(stringResource(R.string.claude_disconnect), onClick = { dialog = SettingsDialog.CLAUDE_DISCONNECT })
+                    }
+                }
+            }
+            Text(
+                stringResource(R.string.claude_body), style = MaterialTheme.typography.bodySmall, color = c.textMuted,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+            )
+        }
+
         SectionLabel(stringResource(R.string.section_more))
         SbCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
             SettingsSwitchRow(stringResource(R.string.study_reminders), user.remindersEnabled, onChange = { on ->
@@ -250,8 +286,24 @@ fun SettingsScreen(navigator: Navigator, vm: SettingsViewModel = hiltViewModel()
             confirmButton = { SbTextButton(stringResource(R.string.delete), { vm.deleteBackup(); dialog = null }, color = c.error) },
             dismissButton = { SbTextButton(stringResource(R.string.cancel), { dialog = null }) },
         )
+        SettingsDialog.CLAUDE_NEED_ACCOUNT -> AlertDialog(
+            onDismissRequest = { dialog = null }, containerColor = c.surface,
+            title = { Text(stringResource(R.string.claude_connect)) },
+            text = { Text(stringResource(R.string.claude_need_account), color = c.text) },
+            confirmButton = { SbTextButton(stringResource(R.string.acct_sign_in), { dialog = SettingsDialog.SIGN_IN }) },
+            dismissButton = { SbTextButton(stringResource(R.string.cancel), { dialog = null }) },
+        )
+        SettingsDialog.CLAUDE_DISCONNECT -> AlertDialog(
+            onDismissRequest = { dialog = null }, containerColor = c.surface,
+            title = { Text(stringResource(R.string.claude_disconnect)) },
+            text = { Text(stringResource(R.string.claude_disconnect_confirm), color = c.text) },
+            confirmButton = { SbTextButton(stringResource(R.string.claude_disconnect), { vm.disconnectClaude(); dialog = null }, color = c.error) },
+            dismissButton = { SbTextButton(stringResource(R.string.cancel), { dialog = null }) },
+        )
         null -> Unit
     }
+
+    showClaudeLink?.let { url -> ClaudeLinkDialog(url, onDismiss = { showClaudeLink = null }) }
 
     // Restoring replaces this phone's chats, flashcards, exams and plan: confirm, then the parent PIN.
     restoreCandidate?.let { b ->
@@ -358,5 +410,38 @@ private fun SignInDialog(
                 SbTextButton(stringResource(R.string.acct_create), { if (!busy) submit(create = true) })
             }
         },
+    )
+}
+
+/** The private connector link, a Copy button and the steps to add it in Claude. */
+@Composable
+private fun ClaudeLinkDialog(url: String, onDismiss: () -> Unit) {
+    val c = SbTheme.colors
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    val copied = stringResource(R.string.claude_copied)
+    AlertDialog(
+        onDismissRequest = onDismiss, containerColor = c.surface,
+        title = { Text(stringResource(R.string.claude_link_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.claude_link_steps), style = MaterialTheme.typography.bodyMedium, color = c.text)
+                SelectionContainer {
+                    Text(
+                        url, style = MaterialTheme.typography.bodySmall, color = c.text,
+                        modifier = Modifier.padding(top = 12.dp).fillMaxWidth()
+                            .background(c.accentTint, RoundedCornerShape(8.dp)).padding(10.dp),
+                    )
+                }
+                Text(stringResource(R.string.claude_link_private), style = MaterialTheme.typography.bodySmall, color = c.textMuted, modifier = Modifier.padding(top = 8.dp))
+            }
+        },
+        confirmButton = {
+            SbTextButton(stringResource(R.string.claude_copy), {
+                clipboard.setText(AnnotatedString(url))
+                Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+            })
+        },
+        dismissButton = { SbTextButton(stringResource(R.string.ok), onDismiss, color = c.textMuted) },
     )
 }

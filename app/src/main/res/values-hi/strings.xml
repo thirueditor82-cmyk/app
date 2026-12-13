@@ -372,4 +372,20 @@
     <string name="backup_delete">क्लाउड बैकअप हटाएँ</string>
     <string name="backup_delete_confirm">आपके खाते में रखा बैकअप हटा दें? इस डिवाइस का डेटा बना रहेगा।</string>
     <string name="error_limit">आज आपने Buddy से बहुत कुछ पूछा! दैनिक सीमा कल फिर शुरू होगी।</string>
+    <string name="claude_section">Claude</string>
+    <string name="claude_connect">Claude जोड़ें</string>
+    <string name="claude_sign_in_first">पहले साइन इन करें</string>
+    <string name="claude_need_account">Claude आपकी पढ़ाई की प्रगति आपके क्लाउड बैकअप से पढ़ता है, इसलिए खाता ज़रूरी है। पहले साइन इन करें (या खाता बनाएँ), फिर यहाँ लौटें।</string>
+    <string name="claude_show_link">आपका Claude लिंक</string>
+    <string name="claude_connected">जुड़ा हुआ</string>
+    <string name="claude_disconnect">Claude हटाएँ</string>
+    <string name="claude_disconnect_confirm">Claude अब Study Buddy में कुछ भी पढ़ या बदल नहीं पाएगा। बाद में नए लिंक से फिर जोड़ सकते हैं।</string>
+    <string name="claude_disconnected">Claude हटा दिया गया</string>
+    <string name="claude_body">अपने फ़ोन या कंप्यूटर पर Claude ऐप से Study Buddy इस्तेमाल करें। Claude आपके नवीनतम बैकअप से परीक्षाएँ, समय-सारणी, फ़्लैशकार्ड और प्रगति पढ़ सकता है, और परीक्षाएँ, फ़्लैशकार्ड और नई समय-सारणी जोड़ सकता है, जो अगली बार Study Buddy खोलने पर यहाँ दिखेंगी। Claude कभी Buddy के साथ आपकी चैट या Focus Guard और ऐप उपयोग का डेटा नहीं देखता।</string>
+    <string name="claude_link_title">Study Buddy को Claude में जोड़ें</string>
+    <string name="claude_link_steps">1. लिंक कॉपी करें दबाएँ।\n2. वेब ब्राउज़र में (इसी फ़ोन या कंप्यूटर पर) claude.ai खोलें और साइन इन करें। Settings → Connectors → Add custom connector पर जाएँ।\n3. नाम Study Buddy रखें, लिंक को सर्वर URL में चिपकाएँ और Add दबाएँ।\n4. Claude ऐप में चैट शुरू करें, टूल मेनू खोलें और देखें कि Study Buddy चालू है। फिर पूछें: “इस हफ़्ते मेरी पढ़ाई कैसी चल रही है?”\n\nअगर “Add custom connector” नहीं दिखता, तो शायद आपके Claude प्लान में यह शामिल नहीं है।</string>
+    <string name="claude_link_private">यह लिंक निजी रखें: जिसके पास यह है वह आपकी पढ़ाई की योजना देख सकता है। अगर यह किसी को मिल जाए, तो हटाएँ और नए लिंक के लिए फिर जोड़ें।</string>
+    <string name="claude_copy">लिंक कॉपी करें</string>
+    <string name="claude_copied">लिंक कॉपी हो गया</string>
+    <string name="claude_synced">Claude के बदलाव Study Buddy में जोड़ दिए गए</string>
 </resources>

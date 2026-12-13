@@ -378,4 +378,20 @@
     <string name="backup_delete">Delete cloud backup</string>
     <string name="backup_delete_confirm">Delete the backup stored in your account? The data on this device stays.</string>
     <string name="error_limit">You\'ve asked Buddy a lot today! The daily limit resets tomorrow.</string>
+    <string name="claude_section">Claude</string>
+    <string name="claude_connect">Connect Claude</string>
+    <string name="claude_sign_in_first">Sign in first</string>
+    <string name="claude_need_account">Claude reads your study progress from your cloud backup, so you need an account. Sign in (or create an account) first, then come back here.</string>
+    <string name="claude_show_link">Your Claude link</string>
+    <string name="claude_connected">Connected</string>
+    <string name="claude_disconnect">Disconnect Claude</string>
+    <string name="claude_disconnect_confirm">Claude will no longer be able to read or change anything in Study Buddy. You can connect again later with a new link.</string>
+    <string name="claude_disconnected">Claude disconnected</string>
+    <string name="claude_body">Use Study Buddy from the Claude app on your phone or computer. Claude can read your exams, timetable, flashcards and progress from your latest backup, and can add exams, flashcards and a new timetable, which appear here the next time you open Study Buddy. Claude never sees your chats with Buddy or Focus Guard and app-usage data.</string>
+    <string name="claude_link_title">Add Study Buddy to Claude</string>
+    <string name="claude_link_steps">1. Tap Copy link.\n2. In a web browser (on this phone or a computer), open claude.ai and sign in. Go to Settings → Connectors → Add custom connector.\n3. Name it Study Buddy, paste the link as the server URL and tap Add.\n4. In the Claude app, start a chat, open the tools menu and make sure Study Buddy is on. Then ask: “How is my studying going this week?”\n\nIf you don\'t see “Add custom connector”, your Claude plan may not include it.</string>
+    <string name="claude_link_private">Keep this link private: anyone with it can see your study plan. If it gets shared, disconnect and connect again for a new one.</string>
+    <string name="claude_copy">Copy link</string>
+    <string name="claude_copied">Link copied</string>
+    <string name="claude_synced">Changes from Claude were added to Study Buddy</string>
 </resources>

@@ -11,6 +11,7 @@ import com.studybuddy.app.cloud.Account
 import com.studybuddy.app.cloud.BackupPrefs
 import com.studybuddy.app.cloud.BackupRepository
 import com.studybuddy.app.cloud.BackupScheduler
+import com.studybuddy.app.cloud.ClaudeConnector
 import com.studybuddy.app.cloud.CloudAuth
 import com.studybuddy.app.cloud.CloudBackup
 import com.studybuddy.app.cloud.CloudException
@@ -47,6 +48,7 @@ class SettingsViewModel @Inject constructor(
     private val db: AppDatabase,
     private val auth: CloudAuth,
     private val backups: BackupRepository,
+    private val claude: ClaudeConnector,
     studyDao: StudyDao,
 ) : ViewModel() {
     val user: StateFlow<UserSettings> = settings.user.stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings())
@@ -127,7 +129,14 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun signOut() = viewModelScope.launch { auth.signOut(); BackupScheduler.sync(context, false) }
+    fun signOut() = viewModelScope.launch { claude.forgetLocal(); auth.signOut(); BackupScheduler.sync(context, false) }
+
+    // ---------------------------------------------------------------- Claude (custom connector)
+    val claudeLink: StateFlow<String?> = claude.link
+
+    /** Makes the private link; [onLink] shows it with the steps for Claude. */
+    fun connectClaude(onLink: (String) -> Unit) = cloud { onLink(claude.connect()) }
+    fun disconnectClaude() = cloud { claude.disconnect(); toast(context.getString(R.string.claude_disconnected)) }
     fun setAutoBackup(on: Boolean) = backups.setAutoBackup(on)
     fun backupNow() = cloud { backups.backupNow(); toast(context.getString(R.string.backup_done)) }
     fun deleteBackup() = cloud { backups.delete(); toast(context.getString(R.string.backup_delete) + " ✓") }
@@ -142,6 +151,7 @@ class SettingsViewModel @Inject constructor(
 
     /** "Delete all my data": wipes Room + preferences, stops Focus Guard and restarts onboarding. */
     fun deleteAllData() = viewModelScope.launch {
+        claude.forgetLocal()
         auth.forgetLocal()       // signs this phone out; a cloud backup stays until deleted
         backups.forgetLocal()
         controller.stop()

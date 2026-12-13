@@ -94,6 +94,16 @@ abstract class PlannerDao {
     @Query("DELETE FROM exams WHERE id = :id")
     abstract suspend fun deleteExam(id: Long)
 
+    @Query("SELECT * FROM exams ORDER BY date")
+    abstract suspend fun examsOnce(): List<ExamEntity>
+
+    /** Used for changes from Claude, which knows exams by subject (and maybe date), not by id. */
+    @Query("DELETE FROM exams WHERE subject = :subject COLLATE NOCASE AND (:date IS NULL OR date = :date)")
+    abstract suspend fun deleteExamsBySubject(subject: String, date: String?)
+
+    @Query("UPDATE plan_items SET done = :done WHERE date = :date AND subject = :subject COLLATE NOCASE")
+    abstract suspend fun setDoneBySubject(date: String, subject: String, done: Boolean)
+
     @Query("SELECT * FROM plan_items ORDER BY date, id")
     abstract fun planItems(): Flow<List<PlanItemEntity>>
 

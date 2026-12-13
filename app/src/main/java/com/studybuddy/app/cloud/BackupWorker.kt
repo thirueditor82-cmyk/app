@@ -18,12 +18,15 @@ import java.util.concurrent.TimeUnit
 @InstallIn(SingletonComponent::class)
 interface BackupEntryPoint {
     fun backups(): BackupRepository
+    fun claude(): ClaudeConnector
 }
 
-/** Backs up once a day while signed in, when the phone is online. */
+/** Once a day while signed in and online: adds changes from Claude, then backs up. */
 class BackupWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val repo = EntryPointAccessors.fromApplication(applicationContext, BackupEntryPoint::class.java).backups()
+        val ep = EntryPointAccessors.fromApplication(applicationContext, BackupEntryPoint::class.java)
+        ep.claude().sync() // also adds waiting changes from Claude
+        val repo = ep.backups()
         return if (repo.autoBackupIfDue()) Result.success() else Result.retry()
     }
 }
