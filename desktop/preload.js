@@ -22,6 +22,8 @@ contextBridge.exposeInMainWorld('desktop', {
   onUpdate: (cb) => ipcRenderer.on('update-status', (_e, u) => cb(u)),
   getClaudeLink: call('claude:get'),
   setClaudeLink: call('claude:set'),
+  loginClaude: call('claude:login'),
+  onClaudeUsed: (cb) => ipcRenderer.on('claude-used', (_e, t) => cb(t)),
   onClaudeCall: (cb) => ipcRenderer.on('claude-call', (_e, m) => cb(m.id, m.name, m.args)),
   claudeReply: (id, r) => ipcRenderer.send('claude-reply', id, r),
   onQuitRequest: (cb) => ipcRenderer.on('quit-request', () => cb()),

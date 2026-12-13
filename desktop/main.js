@@ -261,6 +261,8 @@ function startClaudeLink() {
       let msg;
       try { msg = JSON.parse(body); } catch { return reply(400, { error: 'bad json' }); }
       if (!CLAUDE_TOOLS.includes(msg?.name)) return reply(400, { error: 'unknown tool' });
+      data.claudeLastCall = Date.now(); saveData();
+      win?.webContents.send('claude-used', data.claudeLastCall);
       const r = await askWindow(msg.name, msg.args || {});
       reply(r.ok ? 200 : 422, r.ok ? { result: r.result } : { error: r.error });
     });
@@ -274,6 +276,30 @@ function stopClaudeLink() {
   fs.rmSync(linkFile(), { force: true });
 }
 ipcMain.on('claude-reply', (_e, id, r) => pendingClaude.get(id)?.(r));
+
+// "Log in to Claude": the extension ships inside the app (same version), so one click turns on
+// the link and hands the file to Claude Desktop, which asks to install it. Claude Desktop keeps
+// its own sign-in; Study Buddy never sees the Claude account.
+const EXTENSION = 'StudyBuddy-Claude.mcpb';
+const EXTENSION_URL = `https://github.com/thirueditor82-cmyk/app/releases/download/desktop-latest/${EXTENSION}`;
+async function extensionFile() {
+  const bundled = app.isPackaged ? path.join(process.resourcesPath, EXTENSION) : path.join(__dirname, 'release', EXTENSION);
+  if (fs.existsSync(bundled)) return bundled;
+  // Fallback (an old build without the bundled copy): download it once.
+  const file = path.join(app.getPath('userData'), EXTENSION);
+  const res = await fetch(EXTENSION_URL);
+  if (!res.ok) throw new Error(`download failed: ${res.status}`);
+  fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+  return file;
+}
+async function claudeLogin() {
+  data.claudeLink = true; saveData(true); startClaudeLink();
+  let file;
+  try { file = await extensionFile(); } catch { return { enabled: true, opened: false, error: 'offline' }; }
+  // openPath returns '' on success, or an error text when no app opens .mcpb files (no Claude Desktop).
+  const err = await shell.openPath(file);
+  return { enabled: true, opened: !err, error: err ? 'no_app' : null };
+}
 
 // ---------------------------------------------------------------- IPC
 function handle(channel, fn) { ipcMain.handle(channel, (_e, ...args) => fn(...args)); }
@@ -300,11 +326,12 @@ handle('app:resetAll', () => {
 });
 handle('app:setLanguage', (tag) => { data.lang = String(tag); saveData(); });
 handle('app:labels', (l) => { labels = { ...labels, ...l }; updateTray(); });
-handle('claude:get', () => ({ enabled: !!data.claudeLink }));
+handle('claude:get', () => ({ enabled: !!data.claudeLink, lastCall: data.claudeLastCall || 0 }));
+handle('claude:login', () => claudeLogin());
 handle('claude:set', (on) => {
   data.claudeLink = !!on; saveData(true);
   if (data.claudeLink) startClaudeLink(); else stopClaudeLink();
-  return { enabled: data.claudeLink };
+  return { enabled: data.claudeLink, lastCall: data.claudeLastCall || 0 };
 });
 handle('update:get', () => update);
 handle('update:check', () => { if (canUpdate()) autoUpdater.checkForUpdates().catch(() => {}); return update; });

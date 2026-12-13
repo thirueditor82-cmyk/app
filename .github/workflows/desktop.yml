@@ -43,7 +43,7 @@ jobs:
       - name: Unit tests (logic, Focus Guard rules, backup format, Claude extension)
         run: npm test
       - name: Check the update files exist
-        run: ls -la release && test -f release/latest.yml && test -f release/StudyBuddy-Setup.exe.blockmap && test -f release/StudyBuddy-Claude.mcpb
+        run: ls -la release && test -f release/latest.yml && test -f release/StudyBuddy-Setup.exe.blockmap && test -f release/StudyBuddy-Claude.mcpb && test -f release/win-unpacked/resources/StudyBuddy-Claude.mcpb
       - uses: actions/upload-artifact@v4
         with:
           name: StudyBuddy-Windows

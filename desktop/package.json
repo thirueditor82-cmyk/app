@@ -73,6 +73,12 @@
         "provider": "generic",
         "url": "https://github.com/thirueditor82-cmyk/app/releases/download/desktop-latest"
       }
+    ],
+    "extraResources": [
+      {
+        "from": "release/StudyBuddy-Claude.mcpb",
+        "to": "StudyBuddy-Claude.mcpb"
+      }
     ]
   },
   "dependencies": {

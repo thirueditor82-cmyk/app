@@ -198,19 +198,10 @@ export async function renderSettings(view) {
     : [button(t('choose_pin'), async () => { const pin = await askNewPin(); if (pin) { await desktop.setPin(pin); render(); } }, { kind: 'secondary' })];
   body.append(sectionLabel(t('section_focus')), card(row(t('parent_pin'), t('pin_explainer')), h('div', { class: 'row-actions' }, ...pinActions)));
 
-  // Claude (Claude Desktop extension)
-  const claude = (await desktop.getClaudeLink?.()) ?? { enabled: false };
+  // Claude: "Log in to Claude" connects Claude Desktop in one click.
+  const claude = (await desktop.getClaudeLink?.()) ?? { enabled: false, lastCall: 0 };
   if (!body.isConnected) return;
-  body.append(sectionLabel('Claude'), card(
-    switchRow(t('dg_claude_title'), t('dg_claude_sub'), claude.enabled, async (on) => {
-      // A parent decides whether study data can be shared with Claude.
-      if (on && f.hasPin && !(await askPin(verifyPin))) return;
-      await desktop.setClaudeLink(on); render();
-    }),
-    h('p', { class: 'muted small' }, t('dg_claude_body')),
-    claude.enabled ? h('div', {},
-      h('p', { class: 'pre' }, t('dg_claude_steps')),
-      h('a', { class: 'btn btn-secondary', href: CLAUDE_EXTENSION_URL, target: '_blank', rel: 'noopener' }, icon('attach'), h('span', {}, t('dg_claude_download')))) : null));
+  body.append(sectionLabel('Claude'), claudeCard(claude, f.hasPin));
 
   // Account & cloud backup
   if (cloud.isConfigured()) body.append(sectionLabel(t('section_account')), accountCard(f.hasPin));
@@ -229,6 +220,53 @@ export async function renderSettings(view) {
 
   // About
   body.append(sectionLabel(t('about')), card(h('p', { class: 'muted pre' }, t('about_body', desktop.version || '1.0.0')), updateRow()));
+}
+
+// ---------------------------------------------------------------- Claude
+const CLAUDE_DESKTOP_URL = 'https://claude.ai/download';
+let claudeUsedHooked = false;
+
+function claudeCard(claude, hasPin) {
+  // Re-draw the status when Claude talks to Study Buddy while Settings is open.
+  if (!claudeUsedHooked) {
+    claudeUsedHooked = true;
+    desktop.onClaudeUsed?.(() => { if (location.hash.startsWith('#/settings')) render(); });
+  }
+  const getApp = h('a', { class: 'link small', href: CLAUDE_DESKTOP_URL, target: '_blank', rel: 'noopener' }, t('dg_claude_get_app'));
+  const manual = h('a', { class: 'link small', href: CLAUDE_EXTENSION_URL, target: '_blank', rel: 'noopener' }, t('dg_claude_download'));
+
+  const login = button(claude.enabled ? t('dg_claude_reinstall') : t('dg_claude_login'), async () => {
+    // A parent decides whether study data can be shared with Claude.
+    if (!claude.enabled && hasPin && !(await askPin(verifyPin))) return;
+    login.disabled = true;
+    const r = await desktop.loginClaude();
+    login.disabled = false;
+    if (r.opened) toast(t('dg_claude_opening'));
+    else if (r.error === 'no_app') {
+      dialog({
+        title: t('dg_claude_login'),
+        body: h('p', { class: 'muted' }, t('dg_claude_no_app')),
+        actions: [
+          { text: t('cancel'), onClick: (close) => close() },
+          { text: t('dg_claude_get_app'), kind: 'primary', onClick: (close) => { window.open(CLAUDE_DESKTOP_URL, '_blank'); close(); } },
+        ],
+      });
+    } else toast(t('error_offline'));
+    render();
+  }, { kind: claude.enabled ? 'secondary' : 'primary', icon: claude.enabled ? 'refresh' : null });
+
+  if (!claude.enabled) {
+    return card(
+      h('div', { class: 'row' }, h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, t('dg_claude_login')), h('div', { class: 'row-sub' }, t('dg_claude_sub')))),
+      h('div', { class: 'row-actions' }, login, getApp),
+      h('p', { class: 'muted small' }, t('dg_claude_body')));
+  }
+  const status = claude.lastCall ? t('dg_claude_connected', new Date(claude.lastCall).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' })) : t('dg_claude_waiting');
+  return card(
+    switchRow(t('dg_claude_title'), status, true, async (on) => { if (!on) { await desktop.setClaudeLink(false); render(); } }),
+    h('p', { class: 'pre' }, t('dg_claude_try')),
+    h('div', { class: 'row-actions' }, login, getApp, manual),
+    h('p', { class: 'muted small' }, t('dg_claude_body')));
 }
 
 // ---------------------------------------------------------------- account & backup
