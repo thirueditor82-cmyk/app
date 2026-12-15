@@ -32,6 +32,14 @@ button, input, textarea { font: inherit; color: inherit; }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 .center-text { text-align: center; }
+/* Parent pairing code */
+.pair-panel { width: 100%; max-width: 420px; margin: 0 auto; }
+.pair-panel .card.center { flex-direction: column; align-items: center; gap: 6px; }
+.pair-code { font: 700 44px/1.2 ui-monospace, Consolas, monospace; letter-spacing: 4px; color: var(--text); min-height: 56px; display: flex; align-items: center; }
+.pair-done { font-size: 20px; font-weight: 600; font-family: inherit; color: var(--accent); letter-spacing: 0; }
+.error-text { color: var(--error); }
+.spinner { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--accent); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .center { display: flex; justify-content: center; }
 .pad { padding: 12px; }
 .pad-top { padding-top: 8px; }

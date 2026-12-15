@@ -8,6 +8,7 @@ import { quickTitle, todayIso } from '../shared/logic.mjs';
 import { desktop } from './bridge.js';
 import { renderTools, renderTool } from './tools.js';
 import { startClaudeLink } from './claude.js';
+import * as parent from './parent.js';
 import { renderFocus, renderReports, renderSettings, applyTheme, startBackgroundJobs, guardQuit } from './pages.js';
 
 export const LEVELS = [...Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`), 'College', 'Adult learner'];
@@ -54,6 +55,7 @@ function boot() {
   desktop.getUpdate?.().then((u) => { updateInfo = u; drawUpdateBox(); });
   startBackgroundJobs();
   startClaudeLink();
+  parent.startParentAlerts();
   render();
 }
 
@@ -86,13 +88,21 @@ function renderOnboarding() {
     const next = button(t('next'), () => {
       if (!name.value.trim()) { name.focus(); return; }
       store.update((x) => { x.profile = { name: name.value.trim(), level: levels.get() }; });
-      onbStep = 'pin'; render();
+      onbStep = parent.needsParent(levels.get()) ? 'parent' : 'pin'; render();
     }, { kind: 'primary big' });
     name.addEventListener('keydown', (e) => { if (e.key === 'Enter') next.click(); });
     wrap.append(logo, h('h1', {}, t('about_you')), h('p', { class: 'muted' }, t('about_you_body')),
       h('label', { class: 'field-label' }, t('your_name')), name,
       h('label', { class: 'field-label' }, t('your_level')), levels.el, next);
     setTimeout(() => name.focus(), 50);
+  } else if (onbStep === 'parent') {
+    // School students pair with a parent's phone. No Skip: Next unlocks once a parent typed the code
+    // (or when this build has no cloud to pair with).
+    const next = button(t('next'), () => { panel.stop(); onbStep = 'pin'; render(); }, { kind: 'primary big', disabled: parent.available() && !parent.isPaired() });
+    const panel = parent.pairingPanel({ name: d.profile.name, onPaired: () => { next.disabled = false; } });
+    wrap.append(logo, h('div', { class: 'illus small' }, icon('shield')), h('h1', { class: 'center-text' }, t('pair_title')),
+      h('p', { class: 'muted center-text' }, t('dg_pair_body')), panel.el,
+      h('div', { class: 'row-actions' }, button(t('back'), () => { panel.stop(); onbStep = 'profile'; render(); }, { kind: 'text' }), next));
   } else if (onbStep === 'pin') {
     const padBox = h('div', { class: 'center' });
     wrap.append(logo, h('div', { class: 'illus small' }, icon('lock')), h('h1', { class: 'center-text' }, t('onb_pin_title')),

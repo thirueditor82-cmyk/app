@@ -95,6 +95,17 @@ async function renew(guest) {
   return session.access_token;
 }
 
+/** A REST call with this computer's token (a guest account is made if nobody is signed in). */
+export async function rest(path, opts = {}) {
+  return call(path, { ...opts, token: await accessToken() });
+}
+
+/** This computer's cloud user id (makes a guest account if needed). */
+export async function userId() {
+  await accessToken();
+  return session?.user.id;
+}
+
 /** Forget the current session's token after the server refused it (the next call renews it). */
 export function tokenRejected() {
   if (session) { session.expires_at = 0; }

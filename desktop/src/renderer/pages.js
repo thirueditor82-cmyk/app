@@ -7,6 +7,7 @@ import { desktop } from './bridge.js';
 import { todayIso, isoFromDay, dayNumber, streak } from '../shared/logic.mjs';
 import { levelPicker, render, renderSidebarStatus, updateInfo } from './app.js';
 import * as cloud from './cloud.js';
+import * as parent from './parent.js';
 
 const verifyPin = (p) => desktop.verifyPin(p);
 const CLAUDE_EXTENSION_URL = 'https://github.com/thirueditor82-cmyk/app/releases/download/desktop-latest/StudyBuddy-Claude.mcpb';
@@ -203,6 +204,9 @@ export async function renderSettings(view) {
   if (!body.isConnected) return;
   body.append(sectionLabel('Claude'), claudeCard(claude, f.hasPin));
 
+  // Parent: pair a parent's phone (the Study Buddy Parent app gets "limit reached" alerts).
+  if (cloud.isConfigured()) body.append(sectionLabel(t('parent_section')), parentCard(f.hasPin));
+
   // Account & cloud backup
   if (cloud.isConfigured()) body.append(sectionLabel(t('section_account')), accountCard(f.hasPin));
 
@@ -214,6 +218,7 @@ export async function renderSettings(view) {
       await desktop.resetAll();
       store.resetAll();
       cloud.forgetLocal();   // signs this device out; a cloud backup stays until you delete it
+      parent.forgetLocal();
       location.hash = '';
       location.reload();
     }, { kind: 'danger', icon: 'trash' })));
@@ -270,6 +275,30 @@ function claudeCard(claude, hasPin) {
     h('p', { class: 'muted small' }, t('dg_claude_body')));
 }
 
+// ---------------------------------------------------------------- parent pairing
+function parentCard(hasPin) {
+  const status = h('div', { class: 'row-sub' }, t(parent.isPaired() ? 'parent_paired' : 'parent_not_paired'));
+  // Refresh quietly: the server knows best whether a parent is still paired.
+  parent.parentCount().then((n) => { status.textContent = t(n > 0 ? 'parent_paired' : 'parent_not_paired'); }).catch(() => {});
+  const pairBtn = button(t('parent_pair_another'), async () => {
+    if (hasPin && !(await askPin(verifyPin))) return;
+    let already = 0;
+    try { already = await parent.parentCount(); } catch { /* offline: the panel says so */ }
+    const panel = parent.pairingPanel({
+      name: store.get().profile.name, alreadyPaired: already,
+      onPaired: () => { toast(t('pair_done')); dlg.close(); render(); },
+    });
+    const dlg = dialog({
+      title: t('pair_title'),
+      body: h('div', { class: 'stack' }, h('p', { class: 'muted' }, t('dg_pair_body')), panel.el),
+      actions: [{ text: t('close'), onClick: (c) => c() }],
+      onClose: () => panel.stop(),
+    });
+  }, { kind: 'secondary' });
+  return card(h('div', { class: 'row' }, h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, t('parent_pair_another')), status)),
+    h('div', { class: 'row-actions' }, pairBtn), h('p', { class: 'muted small' }, t('dg_pair_settings_body')));
+}
+
 // ---------------------------------------------------------------- account & backup
 const when = (ms) => new Date(ms).toLocaleString(getLang(), { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -302,7 +331,7 @@ function accountCard(hasPin) {
   return card(
     h('div', { class: 'row' }, h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, t('acct_signed_in_as', acct.email)),
       h('div', { class: 'row-sub' }, p.lastBackupAt ? t('backup_last', when(p.lastBackupAt)) : t('backup_never'))),
-    button(t('acct_sign_out'), async () => { await cloud.signOut(); render(); }, { kind: 'text' })),
+    button(t('acct_sign_out'), async () => { await cloud.signOut(); parent.forgetLocal(); render(); }, { kind: 'text' })),
     switchRow(t('backup_auto'), null, p.autoBackup, (on) => { cloud.setPrefs({ autoBackup: on }); render(); }),
     h('div', { class: 'row-actions' }, backupBtn, restoreBtn, deleteBtn),
     h('p', { class: 'muted small' }, t('acct_body')));

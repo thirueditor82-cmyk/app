@@ -1,6 +1,11 @@
 // Desktop-only texts (computer wording, tray, Windows). Everything else comes from the Android app.
 export default {
   en: {
+    dg_pair_body: "Ask your parent to install the Study Buddy Parent app on their phone and type this code. They'll get a message when your daily computer-time limit runs out. Nothing else is shared.",
+    dg_pair_copy: "Copy the Parent app link for your parent",
+    dg_pair_copied: "Copied. Send it to your parent.",
+    dg_pair_alert_app: "Computer",
+    dg_pair_settings_body: "A paired parent gets one message a day when the computer-time limit runs out. Nothing else is shared.",
     dg_claude_added: "Study Buddy is now added to Claude Desktop.\n\nLast step: quit Claude Desktop completely (right-click its icon next to the clock → Quit), then open it again. After that, ask Claude about your studies.",
     dg_claude_config_broken: "Claude Desktop's settings file has a mistake in it, so Study Buddy didn't change it. In Claude Desktop, open Settings → Developer → Edit Config and fix or empty the file, then try again.",
     dg_claude_waiting: "Waiting for Claude: restart Claude Desktop, then ask Claude about your studies.",
@@ -54,6 +59,11 @@ export default {
     dg_done: 'Done',
   },
   es: {
+    dg_pair_body: "Pide a tu madre o padre que instale la app Study Buddy Parent en su teléfono y escriba este código. Recibirán un aviso cuando se acabe tu tiempo diario en el ordenador. No se comparte nada más.",
+    dg_pair_copy: "Copiar el enlace de la app para padres",
+    dg_pair_copied: "Copiado. Envíaselo a tu madre o padre.",
+    dg_pair_alert_app: "Ordenador",
+    dg_pair_settings_body: "Un padre o madre vinculado recibe un aviso al día cuando se acaba el tiempo en el ordenador. No se comparte nada más.",
     dg_claude_added: "Study Buddy ya está añadido a Claude Desktop.\n\nÚltimo paso: cierra Claude Desktop por completo (clic derecho en su icono junto al reloj → Salir) y vuelve a abrirlo. Después, pregúntale a Claude sobre tus estudios.",
     dg_claude_config_broken: "El archivo de ajustes de Claude Desktop tiene un error, así que Study Buddy no lo ha cambiado. En Claude Desktop, abre Configuración → Desarrollador → Editar configuración, corrige o vacía el archivo y vuelve a intentarlo.",
     dg_claude_waiting: "Esperando a Claude: reinicia Claude Desktop y luego pregúntale a Claude sobre tus estudios.",
@@ -107,6 +117,11 @@ export default {
     dg_done: 'Hecho',
   },
   hi: {
+    dg_pair_body: "अपने माता-पिता से उनके फ़ोन पर Study Buddy Parent ऐप इंस्टॉल करके यह कोड डालने को कहें। जब कंप्यूटर की आपकी रोज़ की सीमा खत्म होगी, उन्हें संदेश मिलेगा। और कुछ साझा नहीं होता।",
+    dg_pair_copy: "माता-पिता के लिए Parent ऐप का लिंक कॉपी करें",
+    dg_pair_copied: "कॉपी हो गया। इसे माता-पिता को भेजें।",
+    dg_pair_alert_app: "कंप्यूटर",
+    dg_pair_settings_body: "जुड़े हुए माता-पिता को कंप्यूटर की सीमा खत्म होने पर दिन में एक संदेश मिलता है। और कुछ साझा नहीं होता।",
     dg_claude_added: "Study Buddy अब Claude Desktop में जुड़ गया है।\n\nआख़िरी कदम: Claude Desktop को पूरी तरह बंद करें (घड़ी के पास उसके आइकन पर राइट-क्लिक → Quit), फिर उसे दोबारा खोलें। उसके बाद Claude से अपनी पढ़ाई के बारे में पूछें।",
     dg_claude_config_broken: "Claude Desktop की सेटिंग फ़ाइल में गड़बड़ी है, इसलिए Study Buddy ने उसे नहीं बदला। Claude Desktop में Settings → Developer → Edit Config खोलें, फ़ाइल ठीक करें या खाली करें, फिर दोबारा कोशिश करें।",
     dg_claude_waiting: "Claude का इंतज़ार: Claude Desktop को फिर से शुरू करें, फिर Claude से अपनी पढ़ाई के बारे में पूछें।",
@@ -160,6 +175,11 @@ export default {
     dg_done: 'हो गया',
   },
   ta: {
+    dg_pair_body: "உங்கள் பெற்றோரிடம் அவர்களின் ஃபோனில் Study Buddy Parent ஆப்பை நிறுவி இந்தக் குறியீட்டை உள்ளிடச் சொல்லுங்கள். உங்கள் தினசரி கணினி நேர வரம்பு முடிந்தால் அவர்களுக்குச் செய்தி வரும். வேறு எதுவும் பகிரப்படாது.",
+    dg_pair_copy: "பெற்றோருக்கான Parent ஆப் இணைப்பை நகலெடுக்கவும்",
+    dg_pair_copied: "நகலெடுக்கப்பட்டது. பெற்றோருக்கு அனுப்பவும்.",
+    dg_pair_alert_app: "கணினி",
+    dg_pair_settings_body: "இணைக்கப்பட்ட பெற்றோருக்கு கணினி நேர வரம்பு முடிந்தால் நாளுக்கு ஒரு செய்தி வரும். வேறு எதுவும் பகிரப்படாது.",
     dg_claude_added: "Study Buddy இப்போது Claude Desktop-இல் சேர்க்கப்பட்டது.\n\nகடைசிப் படி: Claude Desktop-ஐ முழுமையாக மூடுங்கள் (கடிகாரத்தின் அருகே உள்ள அதன் ஐகானில் வலது-கிளிக் → Quit), பின் மீண்டும் திறங்கள். அதன் பிறகு உங்கள் படிப்பு பற்றி Claude-இடம் கேளுங்கள்.",
     dg_claude_config_broken: "Claude Desktop-இன் அமைப்புக் கோப்பில் பிழை உள்ளது, அதனால் Study Buddy அதை மாற்றவில்லை. Claude Desktop-இல் Settings → Developer → Edit Config-ஐத் திறந்து கோப்பைச் சரிசெய்யுங்கள் அல்லது காலியாக்குங்கள், பின் மீண்டும் முயலுங்கள்.",
     dg_claude_waiting: "Claude-க்காகக் காத்திருக்கிறது: Claude Desktop-ஐ மீண்டும் தொடங்கி, பின் உங்கள் படிப்பு பற்றி Claude-இடம் கேளுங்கள்.",

@@ -32,6 +32,7 @@ const fallback = (() => {
     claudeReply(id, r) { (window.__claudeReplies ||= {})[id] = r; },
     onQuitRequest() {},
     onFocusChanged() {},
+    onLimitReached(cb) { window.__limitReached = cb; },         // lets UI tests act as Focus Guard's limit
   };
 })();
 

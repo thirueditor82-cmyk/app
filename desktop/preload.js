@@ -28,4 +28,5 @@ contextBridge.exposeInMainWorld('desktop', {
   claudeReply: (id, r) => ipcRenderer.send('claude-reply', id, r),
   onQuitRequest: (cb) => ipcRenderer.on('quit-request', () => cb()),
   onFocusChanged: (cb) => ipcRenderer.on('focus-changed', () => cb()),
+  onLimitReached: (cb) => ipcRenderer.on('limit-reached', (_e, limitMin) => cb(limitMin)),
 });

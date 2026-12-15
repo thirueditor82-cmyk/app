@@ -150,6 +150,8 @@ function tick() {
   if (action.type === 'break') {
     showLocks({ kind: 'break', endsAt: action.endsAt, usedMin: data.settings.breakEveryMin });
   } else if (action.type === 'limit') {
+    // Tell the window so paired parents get their "limit reached" alert (sent once a day).
+    if (lockState?.kind !== 'limit' && win && !win.isDestroyed()) win.webContents.send('limit-reached', action.limitMin);
     showLocks({ kind: 'limit', endsAt: nextMidnight(now), limitMin: action.limitMin });
   } else if (lockState) {
     closeLocks();
