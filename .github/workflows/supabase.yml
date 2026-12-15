@@ -40,6 +40,10 @@ jobs:
           for f in ask-buddy claude-connector; do
             (cd $f && deno check index.ts && deno test --allow-net --allow-env .)
           done
+      - name: Test the parent-pairing SQL
+        run: |
+          npm i --no-save --no-package-lock --prefix supabase/tests @electric-sql/pglite
+          node supabase/tests/parent_pairing.test.mjs supabase/migrations/20261215000000_parent_pairing.sql
       - name: Check secrets
         id: have
         run: |

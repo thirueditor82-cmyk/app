@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,6 +31,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +59,7 @@ import com.studybuddy.app.R
 import com.studybuddy.app.cloud.CloudBackup
 import com.studybuddy.app.core.util.Dates
 import com.studybuddy.app.focusguard.pin.PinDialog
+import com.studybuddy.app.parent.PairingPanel
 import com.studybuddy.app.focusguard.pin.SetPinDialog
 import com.studybuddy.app.navigation.Navigator
 import com.studybuddy.app.navigation.Routes
@@ -73,7 +76,7 @@ import com.studybuddy.app.ui.components.SettingsSwitchRow
 import com.studybuddy.app.ui.theme.SbTheme
 import com.studybuddy.app.ui.theme.ThemeMode
 
-private enum class SettingsDialog { PROFILE, LANGUAGE, LEVEL, GOAL, BREAK, PIN_SET, PIN_MANAGE, PRIVACY, DELETE, ABOUT, SIGN_IN, DELETE_BACKUP, CLAUDE_NEED_ACCOUNT, CLAUDE_DISCONNECT }
+private enum class SettingsDialog { PROFILE, LANGUAGE, LEVEL, GOAL, BREAK, PIN_SET, PIN_MANAGE, PRIVACY, DELETE, ABOUT, SIGN_IN, DELETE_BACKUP, CLAUDE_NEED_ACCOUNT, CLAUDE_DISCONNECT, PARENT_PAIR }
 
 /** Settings: profile card, then grouped cards (STUDY, APPEARANCE, FOCUS GUARD, MORE). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,6 +94,8 @@ fun SettingsScreen(navigator: Navigator, vm: SettingsViewModel = hiltViewModel()
     val busy by vm.busy.collectAsStateWithLifecycle()
     var restoreCandidate by remember { mutableStateOf<CloudBackup?>(null) }
     val claudeLink by vm.claudeLink.collectAsStateWithLifecycle()
+    val parentCount by vm.parentCount.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { vm.refreshParents() }
     var showClaudeLink by remember { mutableStateOf<String?>(null) }
     val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -196,6 +201,18 @@ fun SettingsScreen(navigator: Navigator, vm: SettingsViewModel = hiltViewModel()
         }
 
         if (vm.cloudConfigured) {
+            // Parent: pair a parent's phone (Study Buddy Parent gets "limit reached" alerts).
+            SectionLabel(stringResource(R.string.parent_section))
+            SbCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
+                SettingsRow(
+                    stringResource(R.string.parent_pair_another),
+                    stringResource(if (parentCount > 0) R.string.parent_paired else R.string.parent_not_paired),
+                    onClick = { guarded { dialog = SettingsDialog.PARENT_PAIR } },
+                )
+            }
+        }
+
+        if (vm.cloudConfigured) {
             // Claude: Study Buddy as a custom connector in the Claude app (phone or computer).
             SectionLabel(stringResource(R.string.claude_section))
             SbCard(Modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
@@ -292,6 +309,21 @@ fun SettingsScreen(navigator: Navigator, vm: SettingsViewModel = hiltViewModel()
             text = { Text(stringResource(R.string.claude_need_account), color = c.text) },
             confirmButton = { SbTextButton(stringResource(R.string.acct_sign_in), { dialog = SettingsDialog.SIGN_IN }) },
             dismissButton = { SbTextButton(stringResource(R.string.cancel), { dialog = null }) },
+        )
+        SettingsDialog.PARENT_PAIR -> AlertDialog(
+            onDismissRequest = { dialog = null }, containerColor = c.surface,
+            title = { Text(stringResource(R.string.pair_title)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.pair_body), style = MaterialTheme.typography.bodyMedium, color = c.textMuted)
+                    Spacer(Modifier.height(16.dp))
+                    PairingPanel(
+                        studentName = user.name, alreadyPaired = parentCount,
+                        onPaired = { vm.parentPaired(); dialog = null },
+                    )
+                }
+            },
+            confirmButton = { SbTextButton(stringResource(R.string.close), { dialog = null }) },
         )
         SettingsDialog.CLAUDE_DISCONNECT -> AlertDialog(
             onDismissRequest = { dialog = null }, containerColor = c.surface,

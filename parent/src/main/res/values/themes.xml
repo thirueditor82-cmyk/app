@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sb_background">#FAF9F5</color>
+    <style name="Theme.StudyBuddyParent" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sb_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

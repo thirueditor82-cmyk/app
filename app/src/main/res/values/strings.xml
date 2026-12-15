@@ -394,4 +394,20 @@
     <string name="claude_copy">Copy link</string>
     <string name="claude_copied">Link copied</string>
     <string name="claude_synced">Changes from Claude were added to Study Buddy</string>
+
+    <!-- Parent pairing -->
+    <string name="pair_title">Pair with a parent\'s phone</string>
+    <string name="pair_body">Ask your parent to install the Study Buddy Parent app and type this code. They\'ll get a message when one of your app limits runs out. Nothing else is shared.</string>
+    <string name="pair_code_label">Pairing code</string>
+    <string name="pair_waiting">Waiting for your parent to type the code…</string>
+    <string name="pair_offline">Can\'t reach Study Buddy\'s cloud. Check the internet.</string>
+    <string name="pair_done">Paired with your parent</string>
+    <string name="pair_new_code">New code</string>
+    <string name="pair_send_app">Send the Parent app to your parent</string>
+    <string name="pair_share_text">Install Study Buddy Parent and type my pairing code: %1$s\n%2$s</string>
+    <string name="pair_unavailable">Parent pairing isn\'t set up in this version of Study Buddy yet, so you can go on for now.</string>
+    <string name="parent_section">Parent</string>
+    <string name="parent_paired">Paired with a parent\'s phone</string>
+    <string name="parent_not_paired">Not paired with a parent yet</string>
+    <string name="parent_pair_another">Pair a parent\'s phone</string>
 </resources>

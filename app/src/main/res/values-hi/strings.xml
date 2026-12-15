@@ -388,4 +388,20 @@
     <string name="claude_copy">लिंक कॉपी करें</string>
     <string name="claude_copied">लिंक कॉपी हो गया</string>
     <string name="claude_synced">Claude के बदलाव Study Buddy में जोड़ दिए गए</string>
+
+    <!-- Parent pairing -->
+    <string name="pair_title">माता-पिता के फ़ोन से जोड़ें</string>
+    <string name="pair_body">अपने माता-पिता से Study Buddy Parent ऐप इंस्टॉल करके यह कोड डालने को कहें। जब आपके किसी ऐप की सीमा खत्म होगी, उन्हें संदेश मिलेगा। और कुछ साझा नहीं होता।</string>
+    <string name="pair_code_label">जोड़ने का कोड</string>
+    <string name="pair_waiting">माता-पिता के कोड डालने का इंतज़ार…</string>
+    <string name="pair_offline">Study Buddy क्लाउड से जुड़ नहीं पा रहे। इंटरनेट जाँचें।</string>
+    <string name="pair_done">माता-पिता से जुड़ गया</string>
+    <string name="pair_new_code">नया कोड</string>
+    <string name="pair_send_app">माता-पिता को Parent ऐप भेजें</string>
+    <string name="pair_share_text">Study Buddy Parent इंस्टॉल करें और मेरा कोड डालें: %1$s\n%2$s</string>
+    <string name="pair_unavailable">Study Buddy के इस संस्करण में अभी माता-पिता से जोड़ना तैयार नहीं है, इसलिए अभी आगे बढ़ सकते हैं।</string>
+    <string name="parent_section">माता-पिता</string>
+    <string name="parent_paired">माता-पिता के फ़ोन से जुड़ा है</string>
+    <string name="parent_not_paired">अभी माता-पिता से नहीं जुड़ा</string>
+    <string name="parent_pair_another">माता-पिता का फ़ोन जोड़ें</string>
 </resources>

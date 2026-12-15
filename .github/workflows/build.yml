@@ -29,13 +29,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: study-buddy-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            parent/build/outputs/apk/debug/*.apk
       - name: Publish APK as a public download (GitHub Release)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Study Buddy build ${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          files: app/build/outputs/apk/debug/app-debug.apk
-      - name: Put the APK on Supabase Storage
-        run: bash scripts/supabase-upload.sh app/build/outputs/apk/debug/app-debug.apk StudyBuddy.apk application/vnd.android.package-archive
+          # parent-debug.apk is the separate Study Buddy Parent app.
+          files: |
+            app/build/outputs/apk/debug/app-debug.apk
+            parent/build/outputs/apk/debug/parent-debug.apk
+      - name: Put the APKs on Supabase Storage
+        run: |
+          bash scripts/supabase-upload.sh app/build/outputs/apk/debug/app-debug.apk StudyBuddy.apk application/vnd.android.package-archive
+          bash scripts/supabase-upload.sh parent/build/outputs/apk/debug/parent-debug.apk StudyBuddyParent.apk application/vnd.android.package-archive

@@ -14,8 +14,11 @@ tap("Get started"); shot("profile")
 if tap_class("android.widget.EditText"):
     adb("shell", "input", "text", "Thiru")
     adb("shell", "input", "keyevent", "111")  # hide keyboard
+tap("Class 8", required=False)          # a school class: the parent-pairing step comes next
 shot("profile-filled")
-tap("Next"); shot("after-profile")
+tap("Next"); time.sleep(2); shot("parent-pair")
+print("PARENT PAIRING STEP SHOWN" if find("Pair with a parent's phone") else "!!! NO PARENT PAIRING STEP")
+tap("Next", required=False); shot("after-profile")
 for i in range(3):
     if not tap("Skip for now", required=False):
         tap("Next", required=False)

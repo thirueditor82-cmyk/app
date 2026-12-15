@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Study Buddy Parent</string>
+    <string name="not_configured">Study Buddy\'s cloud isn\'t set up in this version yet, so pairing can\'t work.</string>
+    <string name="add_title">Add your child</string>
+    <string name="add_body">On your child\'s phone, Study Buddy shows a 6-digit pairing code. Type it here.</string>
+    <string name="code_label">Pairing code</string>
+    <string name="pair">Pair</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="wrong_code">That code didn\'t work. Check it, or tap \"New code\" on your child\'s phone.</string>
+    <string name="too_many_tries">Too many wrong codes. Try again in an hour.</string>
+    <string name="offline">Can\'t reach Study Buddy\'s cloud. Check the internet.</string>
+    <string name="privacy_note">You\'ll get a message when one of your child\'s app limits runs out. Nothing else is shared: no screen time, chats or study data.</string>
+    <string name="paired_title">Paired</string>
+    <string name="paired_body">You\'ll get a notification when one of %1$s\'s app limits runs out.</string>
+    <string name="your_child">Your child</string>
+    <string name="children">Children</string>
+    <string name="add_another">Add another child</string>
+    <string name="alerts">Alerts</string>
+    <string name="no_alerts">No alerts yet. You\'ll get a notification when a limit runs out.</string>
+    <string name="remove">Remove</string>
+    <string name="remove_confirm">Stop getting alerts from %1$s? Their phone can pair again with a new code.</string>
+    <string name="alert_title">%1$s reached a limit</string>
+    <string name="alert_text">%1$s limit reached (%2$d min)</string>
+    <string name="channel_alerts">Limit alerts</string>
+</resources>

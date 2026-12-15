@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="not_configured">इस संस्करण में Study Buddy क्लाउड अभी तैयार नहीं है, इसलिए जोड़ना काम नहीं करेगा।</string>
+    <string name="add_title">अपने बच्चे को जोड़ें</string>
+    <string name="add_body">आपके बच्चे के फ़ोन पर Study Buddy 6 अंकों का कोड दिखाता है। उसे यहाँ डालें।</string>
+    <string name="code_label">जोड़ने का कोड</string>
+    <string name="pair">जोड़ें</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="ok">ठीक है</string>
+    <string name="wrong_code">यह कोड काम नहीं किया। जाँचें, या बच्चे के फ़ोन पर \"नया कोड\" दबाएँ।</string>
+    <string name="too_many_tries">बहुत सारे गलत कोड। एक घंटे बाद फिर कोशिश करें।</string>
+    <string name="offline">Study Buddy क्लाउड से जुड़ नहीं पा रहे। इंटरनेट जाँचें।</string>
+    <string name="privacy_note">जब आपके बच्चे के किसी ऐप की सीमा खत्म होगी, आपको संदेश मिलेगा। और कुछ साझा नहीं होता: न स्क्रीन टाइम, न चैट, न पढ़ाई का डेटा।</string>
+    <string name="paired_title">जुड़ गया</string>
+    <string name="paired_body">जब %1$s के किसी ऐप की सीमा खत्म होगी, आपको सूचना मिलेगी।</string>
+    <string name="your_child">आपका बच्चा</string>
+    <string name="children">बच्चे</string>
+    <string name="add_another">एक और बच्चा जोड़ें</string>
+    <string name="alerts">सूचनाएँ</string>
+    <string name="no_alerts">अभी कोई सूचना नहीं। सीमा खत्म होने पर आपको सूचना मिलेगी।</string>
+    <string name="remove">हटाएँ</string>
+    <string name="remove_confirm">%1$s की सूचनाएँ बंद करें? उनका फ़ोन नए कोड से फिर जुड़ सकता है।</string>
+    <string name="alert_title">%1$s की सीमा पूरी हुई</string>
+    <string name="alert_text">%1$s की सीमा खत्म (%2$d मिनट)</string>
+    <string name="channel_alerts">सीमा सूचनाएँ</string>
+</resources>

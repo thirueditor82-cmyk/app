@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.studybuddy.app.core.data.prefs.SettingsRepository
 import com.studybuddy.app.focusguard.pin.PinRepository
+import com.studybuddy.app.parent.ParentLink
 import com.studybuddy.app.settings.Languages
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.StateFlow
@@ -14,12 +15,14 @@ import javax.inject.Inject
 /** Onboarding steps, in order. Intro has 3 pages inside it. */
 /** SET_PIN comes last: the parent PIN that protects Focus Guard (needed to turn it off or loosen limits). */
 /** Language comes first, so the welcome pages and everything after are in the learner's language. */
-enum class OnboardingStep { LANGUAGE, INTRO, PROFILE, PERM_USAGE, PERM_OVERLAY, PERM_NOTIFICATIONS, SET_PIN }
+/** PARENT_PAIR: school students (Class 1–12) must pair with a parent's phone; others skip it. */
+enum class OnboardingStep { LANGUAGE, INTRO, PROFILE, PARENT_PAIR, PERM_USAGE, PERM_OVERLAY, PERM_NOTIFICATIONS, SET_PIN }
 
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val pins: PinRepository,
+    private val parents: ParentLink,
     private val handle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -33,17 +36,19 @@ class OnboardingViewModel @Inject constructor(
         java.util.Locale.getDefault().language.takeIf { tag -> Languages.all.any { it.tag == tag } } ?: "en",
     )
 
-    fun next() {
+    fun next() = move(+1)
+
+    fun back() = move(-1)
+
+    private fun move(by: Int) {
         val all = OnboardingStep.entries
-        val i = all.indexOf(step.value)
-        if (i < all.lastIndex) handle["step"] = all[i + 1]
+        var i = all.indexOf(step.value) + by
+        if (i in all.indices && all[i] == OnboardingStep.PARENT_PAIR && !ParentLink.needsParent(level.value)) i += by
+        if (i in all.indices) handle["step"] = all[i]
     }
 
-    fun back() {
-        val all = OnboardingStep.entries
-        val i = all.indexOf(step.value)
-        if (i > 0) handle["step"] = all[i - 1]
-    }
+    /** False in builds without the cloud settings: the pairing step then lets the learner go on. */
+    val parentPairingAvailable: Boolean get() = parents.available
 
     fun setName(value: String) { handle["name"] = value.take(40) }
     fun setLevel(value: String) { handle["level"] = value.take(40) }

@@ -388,4 +388,20 @@
     <string name="claude_copy">இணைப்பை நகலெடு</string>
     <string name="claude_copied">இணைப்பு நகலெடுக்கப்பட்டது</string>
     <string name="claude_synced">Claude-இன் மாற்றங்கள் Study Buddy-இல் சேர்க்கப்பட்டன</string>
+
+    <!-- Parent pairing -->
+    <string name="pair_title">பெற்றோரின் ஃபோனுடன் இணைக்கவும்</string>
+    <string name="pair_body">உங்கள் பெற்றோரிடம் Study Buddy Parent ஆப்பை நிறுவி இந்தக் குறியீட்டை உள்ளிடச் சொல்லுங்கள். உங்கள் ஆப் வரம்பு முடிந்தால் அவர்களுக்குச் செய்தி வரும். வேறு எதுவும் பகிரப்படாது.</string>
+    <string name="pair_code_label">இணைப்புக் குறியீடு</string>
+    <string name="pair_waiting">பெற்றோர் குறியீட்டை உள்ளிடக் காத்திருக்கிறது…</string>
+    <string name="pair_offline">Study Buddy கிளவுடை அடைய முடியவில்லை. இணையத்தைச் சரிபார்க்கவும்.</string>
+    <string name="pair_done">பெற்றோருடன் இணைக்கப்பட்டது</string>
+    <string name="pair_new_code">புதிய குறியீடு</string>
+    <string name="pair_send_app">பெற்றோருக்கு Parent ஆப்பை அனுப்பவும்</string>
+    <string name="pair_share_text">Study Buddy Parent-ஐ நிறுவி என் குறியீட்டை உள்ளிடவும்: %1$s\n%2$s</string>
+    <string name="pair_unavailable">இந்த Study Buddy பதிப்பில் பெற்றோர் இணைப்பு இன்னும் அமைக்கப்படவில்லை, எனவே இப்போதைக்குத் தொடரலாம்.</string>
+    <string name="parent_section">பெற்றோர்</string>
+    <string name="parent_paired">பெற்றோரின் ஃபோனுடன் இணைக்கப்பட்டது</string>
+    <string name="parent_not_paired">இன்னும் பெற்றோருடன் இணைக்கப்படவில்லை</string>
+    <string name="parent_pair_another">பெற்றோரின் ஃபோனை இணைக்கவும்</string>
 </resources>

@@ -27,6 +27,7 @@ interface WorkerEntryPoint {
     fun settings(): SettingsRepository
     fun focusController(): com.studybuddy.app.focusguard.FocusGuardController
     fun studyTimeTracker(): com.studybuddy.app.core.study.StudyTimeTracker
+    fun parentLink(): com.studybuddy.app.parent.ParentLink
 }
 
 fun Context.workerEntryPoint(): WorkerEntryPoint =

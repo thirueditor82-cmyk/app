@@ -12,6 +12,7 @@ import com.studybuddy.app.cloud.BackupPrefs
 import com.studybuddy.app.cloud.BackupRepository
 import com.studybuddy.app.cloud.BackupScheduler
 import com.studybuddy.app.cloud.ClaudeConnector
+import com.studybuddy.app.parent.ParentLink
 import com.studybuddy.app.cloud.CloudAuth
 import com.studybuddy.app.cloud.CloudBackup
 import com.studybuddy.app.cloud.CloudException
@@ -32,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -49,6 +51,7 @@ class SettingsViewModel @Inject constructor(
     private val auth: CloudAuth,
     private val backups: BackupRepository,
     private val claude: ClaudeConnector,
+    private val parents: ParentLink,
     studyDao: StudyDao,
 ) : ViewModel() {
     val user: StateFlow<UserSettings> = settings.user.stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings())
@@ -129,7 +132,24 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun signOut() = viewModelScope.launch { claude.forgetLocal(); auth.signOut(); BackupScheduler.sync(context, false) }
+    fun signOut() = viewModelScope.launch {
+        claude.forgetLocal(); parents.forgetLocal(); auth.signOut(); BackupScheduler.sync(context, false)
+    }
+
+    // ---------------------------------------------------------------- Parent pairing
+    private val _parentCount = MutableStateFlow(if (parents.paired.value) 1 else 0)
+    /** Parents paired with this account (last known). */
+    val parentCount: StateFlow<Int> = _parentCount.asStateFlow()
+
+    /** Quietly asks the server how many parents are paired (keeps the last answer when offline). */
+    fun refreshParents() = viewModelScope.launch {
+        if (parents.available) runCatching { parents.refresh() }.onSuccess { _parentCount.value = it }
+    }
+
+    fun parentPaired() {
+        _parentCount.value += 1
+        toast(context.getString(R.string.pair_done))
+    }
 
     // ---------------------------------------------------------------- Claude (custom connector)
     val claudeLink: StateFlow<String?> = claude.link
@@ -152,6 +172,7 @@ class SettingsViewModel @Inject constructor(
     /** "Delete all my data": wipes Room + preferences, stops Focus Guard and restarts onboarding. */
     fun deleteAllData() = viewModelScope.launch {
         claude.forgetLocal()
+        parents.forgetLocal()
         auth.forgetLocal()       // signs this phone out; a cloud backup stays until deleted
         backups.forgetLocal()
         controller.stop()

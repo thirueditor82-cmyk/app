@@ -388,4 +388,20 @@
     <string name="claude_copy">Copiar enlace</string>
     <string name="claude_copied">Enlace copiado</string>
     <string name="claude_synced">Los cambios de Claude se añadieron a Study Buddy</string>
+
+    <!-- Parent pairing -->
+    <string name="pair_title">Vincula el teléfono de tu madre o padre</string>
+    <string name="pair_body">Pide a tu madre o padre que instale la app Study Buddy Parent y escriba este código. Recibirán un aviso cuando se acabe uno de tus límites de apps. No se comparte nada más.</string>
+    <string name="pair_code_label">Código de vinculación</string>
+    <string name="pair_waiting">Esperando a que escriban el código…</string>
+    <string name="pair_offline">No se puede conectar con la nube de Study Buddy. Revisa internet.</string>
+    <string name="pair_done">Vinculado con tu madre o padre</string>
+    <string name="pair_new_code">Código nuevo</string>
+    <string name="pair_send_app">Enviar la app para padres</string>
+    <string name="pair_share_text">Instala Study Buddy Parent y escribe mi código: %1$s\n%2$s</string>
+    <string name="pair_unavailable">La vinculación con padres aún no está lista en esta versión de Study Buddy; puedes continuar por ahora.</string>
+    <string name="parent_section">Padres</string>
+    <string name="parent_paired">Vinculado con el teléfono de un padre o madre</string>
+    <string name="parent_not_paired">Aún no vinculado con un padre o madre</string>
+    <string name="parent_pair_another">Vincular el teléfono de un padre o madre</string>
 </resources>

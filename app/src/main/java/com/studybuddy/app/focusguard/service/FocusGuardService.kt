@@ -28,6 +28,7 @@ import com.studybuddy.app.focusguard.usage.InstalledApps
 import com.studybuddy.app.focusguard.usage.ScreenState
 import com.studybuddy.app.focusguard.usage.UsageMath
 import com.studybuddy.app.focusguard.usage.UsageTracker
+import com.studybuddy.app.parent.ParentLink
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -51,6 +52,7 @@ class FocusGuardService : LifecycleService() {
     @Inject lateinit var limitDao: AppLimitDao
     @Inject lateinit var pins: PinRepository
     @Inject lateinit var apps: InstalledApps
+    @Inject lateinit var parents: ParentLink
 
     private lateinit var overlay: OverlayController
     private var loop: Job? = null
@@ -224,6 +226,8 @@ class FocusGuardService : LifecycleService() {
     private suspend fun show(reason: LockReason, pkg: String?, focus: FocusSettings) {
         lockedFor = pkg
         val label = pkg?.let { apps.label(it) } ?: ""
+        // Paired parents get one "limit reached" alert per app per day (nothing else is sent).
+        if (reason is LockReason.AppLimit) parents.limitReached(label.ifBlank { reason.pkg }, reason.limitMinutes)
         overlay.show(LockState(reason, label, focus.breakEveryMinutes, pins.hasPinNow()))
     }
 

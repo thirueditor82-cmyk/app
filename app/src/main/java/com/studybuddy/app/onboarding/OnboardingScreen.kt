@@ -42,6 +42,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.FamilyRestroom
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Notifications
@@ -56,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,6 +75,7 @@ import com.studybuddy.app.R
 import com.studybuddy.app.core.notifications.Notifications
 import com.studybuddy.app.focusguard.FocusPermissions
 import com.studybuddy.app.focusguard.pin.NewPinPad
+import com.studybuddy.app.parent.PairingPanel
 import com.studybuddy.app.settings.Languages
 import com.studybuddy.app.settings.LevelPicker
 import com.studybuddy.app.settings.Levels
@@ -104,6 +107,7 @@ fun OnboardingScreen(onFinished: () -> Unit, vm: OnboardingViewModel = hiltViewM
                 }
                 OnboardingStep.LANGUAGE -> LanguageStep(vm)
                 OnboardingStep.PROFILE -> ProfileStep(vm)
+                OnboardingStep.PARENT_PAIR -> ParentPairStep(vm)
                 OnboardingStep.PERM_USAGE -> PermissionStep(PermissionKind.USAGE, vm::next)
                 OnboardingStep.PERM_OVERLAY -> PermissionStep(PermissionKind.OVERLAY, vm::next)
                 OnboardingStep.PERM_NOTIFICATIONS -> PermissionStep(PermissionKind.NOTIFICATIONS, vm::next)
@@ -220,6 +224,44 @@ private fun LanguageStep(vm: OnboardingViewModel) {
                 }
             }
         }
+    }
+}
+
+/**
+ * School students pair with a parent's phone before going on. There is no Skip: the Next button
+ * only appears once a parent has typed the code (or when this build has no cloud to pair with).
+ */
+@Composable
+private fun ParentPairStep(vm: OnboardingViewModel) {
+    val name by vm.name.collectAsStateWithLifecycle()
+    var paired by rememberSaveable { mutableStateOf(false) }
+    val available = remember { vm.parentPairingAvailable }
+    Column(Modifier.fillMaxSize().padding(Sb.ScreenPadding)) {
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.height(16.dp))
+            Box(Modifier.size(72.dp).clip(CircleShape).background(SbTheme.colors.accentTint), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.FamilyRestroom, null, tint = SbTheme.colors.accent, modifier = Modifier.size(36.dp))
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(
+                stringResource(R.string.pair_title), style = MaterialTheme.typography.headlineMedium,
+                color = SbTheme.colors.text, textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.pair_body), style = MaterialTheme.typography.bodyMedium,
+                color = SbTheme.colors.textMuted, textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(24.dp))
+            PairingPanel(studentName = name, onPaired = { paired = true })
+        }
+        PrimaryButton(
+            stringResource(R.string.next), onClick = vm::next,
+            enabled = paired || !available, modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        )
     }
 }
 
