@@ -5,6 +5,7 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import com.studybuddy.app.core.util.Dates
 import com.studybuddy.app.focusguard.FocusPermissions
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -31,6 +32,12 @@ class UsageTracker @Inject constructor(@ApplicationContext private val context: 
 
     fun hasAccess() = FocusPermissions.hasUsageAccess(context)
 
+    /**
+     * Android 10+ reports when an activity stops being visible, so a video in picture-in-picture
+     * (paused but still on screen) can be counted and locked. Older versions can't tell.
+     */
+    val tracksVisible: Boolean = Build.VERSION.SDK_INT >= 29
+
     /** Raw events between two times, converted to [UsageEv]. */
     @Suppress("DEPRECATION")
     fun events(start: Long, end: Long): List<UsageEv> {
@@ -43,6 +50,7 @@ class UsageTracker @Inject constructor(@ApplicationContext private val context: 
             val type = when (e.eventType) {
                 UsageEvents.Event.MOVE_TO_FOREGROUND -> UsageEv.Type.RESUMED  // == ACTIVITY_RESUMED
                 UsageEvents.Event.MOVE_TO_BACKGROUND -> UsageEv.Type.PAUSED   // == ACTIVITY_PAUSED
+                ACTIVITY_STOPPED -> if (tracksVisible) UsageEv.Type.STOPPED else null
                 UsageEvents.Event.SCREEN_NON_INTERACTIVE -> UsageEv.Type.SCREEN_OFF
                 else -> null
             } ?: continue
@@ -51,8 +59,14 @@ class UsageTracker @Inject constructor(@ApplicationContext private val context: 
         return out
     }
 
+    private companion object {
+        /** UsageEvents.Event.ACTIVITY_STOPPED (API 29); the literal keeps it readable on minSdk 26. */
+        const val ACTIVITY_STOPPED = 23
+    }
+
     /** Milliseconds in the foreground per package between [start] and [end]. */
-    fun usageBetween(start: Long, end: Long): Map<String, Long> = UsageMath.fold(events(start, end), end)
+    fun usageBetween(start: Long, end: Long): Map<String, Long> =
+        UsageMath.fold(events(start, end), end, trackVisible = tracksVisible)
 
     fun usageToday(): Map<String, Long> =
         usageBetween(Dates.startOfDayMillis(LocalDate.now()), System.currentTimeMillis())

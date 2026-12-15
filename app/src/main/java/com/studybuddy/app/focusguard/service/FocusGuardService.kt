@@ -25,6 +25,7 @@ import com.studybuddy.app.focusguard.overlay.LockState
 import com.studybuddy.app.focusguard.overlay.OverlayController
 import com.studybuddy.app.focusguard.pin.PinRepository
 import com.studybuddy.app.focusguard.usage.InstalledApps
+import com.studybuddy.app.focusguard.usage.ScreenState
 import com.studybuddy.app.focusguard.usage.UsageMath
 import com.studybuddy.app.focusguard.usage.UsageTracker
 import dagger.hilt.android.AndroidEntryPoint
@@ -55,7 +56,10 @@ class FocusGuardService : LifecycleService() {
     private var loop: Job? = null
 
     // Monitoring state (in memory; resets if the service restarts).
-    private var foreground: String? = null
+    private var screen = ScreenState()
+    private val foreground: String? get() = screen.front
+    /** The app the lock screen is covering right now (used by the parent PIN). */
+    private var lockedFor: String? = null
     private var lastQuery = 0L
     private var usageToday: Map<String, Long> = emptyMap()
     private var usageAt = 0L
@@ -71,6 +75,10 @@ class FocusGuardService : LifecycleService() {
         private const val USAGE_REFRESH_MS = 20_000L
         private const val SCREEN_OFF_RESET_MS = 2 * 60_000L
         private const val PIN_UNLOCK_MS = 15 * 60_000L
+        /** After a (re)start, look back this far so an app opened long ago is still noticed. */
+        private const val FIRST_LOOK_BACK_MS = 24 * 60 * 60_000L
+        /** Each check re-reads a little of the last window: Android can record events a moment late. */
+        private const val QUERY_OVERLAP_MS = 15_000L
     }
 
     override fun onCreate() {
@@ -145,10 +153,11 @@ class FocusGuardService : LifecycleService() {
         screenOffSince = null
         if (continuousStart == null) continuousStart = now
 
-        // Which app is in front?
-        val since = if (lastQuery == 0L) now - 60 * 60_000L else lastQuery - 1_000L
+        // Which app is in front, and is another still visible (e.g. a video in picture-in-picture)?
+        // Replaying the overlap again is harmless: the state ends on the newest events either way.
+        val since = if (lastQuery == 0L) now - FIRST_LOOK_BACK_MS else lastQuery - QUERY_OVERLAP_MS
         val events = withContext(Dispatchers.IO) { usage.events(since, now) }
-        foreground = UsageMath.lastForeground(events, foreground)
+        screen = UsageMath.screen(events, if (lastQuery == 0L) ScreenState() else screen)
         lastQuery = now
 
         // Today's usage (refreshed every ~20 s; the current app's time is added in between).
@@ -182,10 +191,22 @@ class FocusGuardService : LifecycleService() {
             unlockedUntil = unlockedUntil,
             exemptPkgs = usage.exemptPackages,
         )
-        val decision = FocusRules.evaluate(inputs)
+        var decision = FocusRules.evaluate(inputs)
+        var lockedPkg = fg
+        // A limited app can keep playing while it isn't in front (picture-in-picture, split screen):
+        // cover the screen for it too. Only its own limit and study time apply here.
+        if (decision == FocusDecision.None) {
+            for (pkg in screen.stillVisible) {
+                if (pkg !in limits) continue
+                val d = FocusRules.evaluate(
+                    inputs.copy(foregroundPkg = pkg, breakEnabled = false, breakEndsAtMillis = null, totalLimitMinutes = 0),
+                )
+                if (d is FocusDecision.Lock) { decision = d; lockedPkg = pkg; break }
+            }
+        }
         // Local debug log only (never uploaded): helps diagnose Focus Guard on a test device.
         if (com.studybuddy.app.BuildConfig.DEBUG) {
-            Log.d(TAG, "fg=$fg used=${(used[fg ?: ""] ?: 0L) / 1000}s limits=$limits decision=$decision")
+            Log.d(TAG, "fg=$fg visible=${screen.stillVisible} used=${(used[lockedPkg ?: ""] ?: 0L) / 1000}s limits=$limits decision=$decision")
         }
         when (decision) {
             FocusDecision.None -> if (overlay.isShowing) overlay.hide()
@@ -195,12 +216,13 @@ class FocusGuardService : LifecycleService() {
                 continuousStart = now
                 show(LockReason.Break(end, focus.breakLengthMinutes), fg, focus)
             }
-            is FocusDecision.Lock -> show(decision.reason, fg, focus)
+            is FocusDecision.Lock -> show(decision.reason, lockedPkg, focus)
         }
         updateNotification(focus, used, limits)
     }
 
     private suspend fun show(reason: LockReason, pkg: String?, focus: FocusSettings) {
+        lockedFor = pkg
         val label = pkg?.let { apps.label(it) } ?: ""
         overlay.show(LockState(reason, label, focus.breakEveryMinutes, pins.hasPinNow()))
     }
@@ -213,7 +235,7 @@ class FocusGuardService : LifecycleService() {
             is LockReason.Break -> { breakEndsAt = null; continuousStart = now }
             is LockReason.TotalLimit -> unlockedUntil[FocusRules.ALL_APPS] = now + PIN_UNLOCK_MS
             is LockReason.AppLimit -> unlockedUntil[r.pkg] = now + PIN_UNLOCK_MS
-            is LockReason.StudyTime, null -> foreground?.let { unlockedUntil[it] = now + PIN_UNLOCK_MS }
+            is LockReason.StudyTime, null -> (lockedFor ?: foreground)?.let { unlockedUntil[it] = now + PIN_UNLOCK_MS }
         }
         overlay.hide()
         return true

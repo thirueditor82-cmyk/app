@@ -49,6 +49,29 @@ else:
     print("!!! LOCK SCREEN NEVER SHOWN")
 print(u.adb("shell", "dumpsys", "activity", "services", PKG)[:1500])
 
+
+def overlay_up():
+    wins = u.adb("shell", "dumpsys", "window", "windows")
+    return any(PKG in block and "APPLICATION_OVERLAY" in block for block in wins.split("Window #"))
+
+
+# The lock takes audio focus so a video behind it pauses.
+focus = u.adb("shell", "dumpsys", "audio")
+print("LOCK HOLDS AUDIO FOCUS" if f"pack: {PKG}" in focus else "!!! LOCK DOES NOT HOLD AUDIO FOCUS")
+
+# Going home and opening the app again must bring the lock straight back.
+u.adb("shell", "input", "keyevent", "KEYCODE_HOME"); time.sleep(8)
+print("LOCK HIDDEN ON HOME SCREEN" if not overlay_up() else "!!! LOCK STILL UP ON HOME SCREEN")
+u.adb("shell", "monkey", "-p", CLOCK, "-c", "android.intent.category.LAUNCHER", "1")
+for _ in range(10):
+    time.sleep(2)
+    if overlay_up():
+        print("LOCK BACK AFTER REOPENING")
+        break
+else:
+    print("!!! LOCK NOT BACK AFTER REOPENING")
+u.shot("clock-reopened")
+
 # Turning Focus Guard off must ask for the parent PIN.
 u.adb("shell", "am", "force-stop", PKG)
 u.adb("shell", "am", "start", "-W", "-n", f"{PKG}/.MainActivity"); time.sleep(5)

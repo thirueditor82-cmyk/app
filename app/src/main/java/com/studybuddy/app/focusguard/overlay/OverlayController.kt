@@ -2,6 +2,9 @@ package com.studybuddy.app.focusguard.overlay
 
 import android.content.Context
 import android.graphics.PixelFormat
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.view.WindowManager
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
@@ -30,6 +33,8 @@ class OverlayController(
     private var view: ComposeView? = null
     private var owner: OverlayOwner? = null
     private val state = mutableStateOf<LockState?>(null)
+    private val audio = context.getSystemService(AudioManager::class.java)
+    private var focusRequest: AudioFocusRequest? = null
 
     val isShowing get() = view != null
     val current: LockState? get() = state.value
@@ -61,7 +66,7 @@ class OverlayController(
             PixelFormat.TRANSLUCENT,
         )
         runCatching { windowManager.addView(v, params) }
-            .onSuccess { view = v; owner = o }
+            .onSuccess { view = v; owner = o; pausePlayback() }
             .onFailure { o.destroy() }
     }
 
@@ -69,9 +74,36 @@ class OverlayController(
         val v = view ?: return
         runCatching { windowManager.removeView(v) }
         owner?.destroy()
+        releasePlayback()
         view = null
         owner = null
         state.value = null
+    }
+
+    /**
+     * The lock covers the screen, but a video behind it would keep playing its sound. Taking audio
+     * focus asks the app behind (YouTube, music, ...) to pause, the same as when a call comes in.
+     */
+    private fun pausePlayback() {
+        if (focusRequest != null) return
+        runCatching {
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(attrs)
+                .setOnAudioFocusChangeListener { }
+                .build()
+            audio?.requestAudioFocus(req)
+            focusRequest = req
+        }
+    }
+
+    private fun releasePlayback() {
+        val req = focusRequest ?: return
+        runCatching { audio?.abandonAudioFocusRequest(req) }
+        focusRequest = null
     }
 
     /** Minimal lifecycle + saved state so Compose can run in a window without an activity. */
