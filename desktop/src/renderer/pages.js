@@ -8,6 +8,9 @@ import { todayIso, isoFromDay, dayNumber, streak } from '../shared/logic.mjs';
 import { levelPicker, render, renderSidebarStatus, updateInfo } from './app.js';
 import * as cloud from './cloud.js';
 import * as parent from './parent.js';
+import * as aitest from './testmode.js';
+import { MODELS, modelLabel, validModel } from '../shared/gemini.mjs';
+import { errorMessage } from './ai.js';
 
 const verifyPin = (p) => desktop.verifyPin(p);
 const CLAUDE_EXTENSION_URL = 'https://github.com/thirueditor82-cmyk/app/releases/download/desktop-latest/StudyBuddy-Claude.mcpb';
@@ -204,6 +207,9 @@ export async function renderSettings(view) {
   if (!body.isConnected) return;
   body.append(sectionLabel('Claude'), claudeCard(claude, f.hasPin));
 
+  // AI test mode: try any model with your own Gemini key (works without Study Buddy's server).
+  body.append(sectionLabel(t('test_section')), aiTestCard(f.hasPin));
+
   // Parent: pair a parent's phone (the Study Buddy Parent app gets "limit reached" alerts).
   if (cloud.isConfigured()) body.append(sectionLabel(t('parent_section')), parentCard(f.hasPin));
 
@@ -273,6 +279,59 @@ function claudeCard(claude, hasPin) {
     h('p', { class: 'pre' }, t('dg_claude_try')),
     h('div', { class: 'row-actions' }, login, getApp, manual),
     h('p', { class: 'muted small' }, t('dg_claude_body')));
+}
+
+// ---------------------------------------------------------------- AI test mode
+function aiTestCard(hasPin) {
+  const mode = aitest.testMode();
+  const keyInput = h('input', { class: 'input', type: 'password', autocomplete: 'off', spellcheck: false, placeholder: t('test_key_hint'), maxlength: 200 });
+  const saveKey = button(t('save'), async () => {
+    const k = keyInput.value.trim();
+    if (!k) { keyInput.focus(); return; }
+    if (hasPin && !(await askPin(verifyPin))) return;
+    aitest.setTestKey(k); render();
+  }, { kind: 'primary' });
+  const removeKey = button(t('test_remove'), async () => {
+    if (hasPin && !(await askPin(verifyPin))) return;
+    aitest.clearTestKey(); render();
+  }, { kind: 'danger' });
+
+  const other = h('input', { class: 'input', placeholder: 'gemini-2.0-flash', maxlength: 64, spellcheck: false,
+    value: MODELS.some(([id]) => id === mode.model) ? '' : mode.model });
+  const useOther = button(t('save'), () => {
+    const m = other.value.trim().toLowerCase().replace(/^models\//, '');
+    if (!validModel(m)) { other.focus(); return; }
+    aitest.setTestModel(m); render();
+  }, { kind: 'secondary' });
+
+  const result = h('p', { class: 'pre small', hidden: true });
+  const tryBtn = button(t('test_try'), async () => {
+    tryBtn.disabled = true;
+    result.hidden = false; result.className = 'pre small muted'; result.textContent = '…';
+    try {
+      const r = await aitest.tryModel(store.get().profile, LANGUAGES.find((l) => l.tag === getLang())?.english || 'English');
+      result.className = 'pre small';
+      result.textContent = t('test_ok', modelLabel(aitest.testMode().model), (r.ms / 1000).toFixed(1), r.text);
+    } catch (e) {
+      result.className = 'pre small error-text';
+      result.textContent = errorMessage(e);
+    } finally {
+      tryBtn.disabled = false;
+    }
+  }, { kind: 'secondary', icon: 'play' });
+
+  return card(
+    h('div', { class: 'row' }, h('div', { class: 'row-text' }, h('div', { class: 'row-title' }, t('test_key')),
+      h('div', { class: 'row-sub' }, mode.key ? t('test_key_set', mode.key.slice(-4)) : t('test_key_none')))),
+    mode.key ? h('div', { class: 'row-actions' }, removeKey)
+      : h('div', { class: 'stack' }, h('p', { class: 'muted small' }, t('test_key_get')), h('div', { class: 'inline-form' }, keyInput, saveKey)),
+    h('div', { class: 'field-label' }, t('test_model')),
+    chipRow(MODELS.map(([id]) => id), mode.model, (id) => { aitest.setTestModel(id); render(); }, modelLabel),
+    h('div', { class: 'field-label' }, t('test_model_other')),
+    h('div', { class: 'inline-form' }, other, useOther),
+    mode.key ? h('div', { class: 'row-actions' }, tryBtn) : null,
+    result,
+    h('p', { class: 'muted small' }, t('test_body')));
 }
 
 // ---------------------------------------------------------------- parent pairing

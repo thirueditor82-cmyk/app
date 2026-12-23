@@ -1,6 +1,7 @@
 // Desktop-only texts (computer wording, tray, Windows). Everything else comes from the Android app.
 export default {
   en: {
+    test_body: "For testing Buddy before Study Buddy's server is set up. With a key, Buddy talks to Google directly using the model you pick. The key stays on this computer and goes only to Google.",
     dg_pair_body: "Ask your parent to install the Study Buddy Parent app on their phone and type this code. They'll get a message when your daily computer-time limit runs out. Nothing else is shared.",
     dg_pair_copy: "Copy the Parent app link for your parent",
     dg_pair_copied: "Copied. Send it to your parent.",
@@ -59,6 +60,7 @@ export default {
     dg_done: 'Done',
   },
   es: {
+    test_body: "Para probar Buddy antes de configurar el servidor de Study Buddy. Con una clave, Buddy habla directamente con Google usando el modelo que elijas. La clave se queda en este ordenador y solo va a Google.",
     dg_pair_body: "Pide a tu madre o padre que instale la app Study Buddy Parent en su teléfono y escriba este código. Recibirán un aviso cuando se acabe tu tiempo diario en el ordenador. No se comparte nada más.",
     dg_pair_copy: "Copiar el enlace de la app para padres",
     dg_pair_copied: "Copiado. Envíaselo a tu madre o padre.",
@@ -117,6 +119,7 @@ export default {
     dg_done: 'Hecho',
   },
   hi: {
+    test_body: "Study Buddy सर्वर सेट होने से पहले Buddy को आज़माने के लिए। कुंजी होने पर Buddy आपके चुने मॉडल से सीधे Google से बात करता है। कुंजी इसी कंप्यूटर पर रहती है और सिर्फ़ Google को जाती है।",
     dg_pair_body: "अपने माता-पिता से उनके फ़ोन पर Study Buddy Parent ऐप इंस्टॉल करके यह कोड डालने को कहें। जब कंप्यूटर की आपकी रोज़ की सीमा खत्म होगी, उन्हें संदेश मिलेगा। और कुछ साझा नहीं होता।",
     dg_pair_copy: "माता-पिता के लिए Parent ऐप का लिंक कॉपी करें",
     dg_pair_copied: "कॉपी हो गया। इसे माता-पिता को भेजें।",
@@ -175,6 +178,7 @@ export default {
     dg_done: 'हो गया',
   },
   ta: {
+    test_body: "Study Buddy சர்வர் அமைக்கப்படுவதற்கு முன் Buddy-ஐச் சோதிக்க. சாவி இருந்தால், நீங்கள் தேர்ந்த மாடலுடன் Buddy நேரடியாக Google-உடன் பேசும். சாவி இந்தக் கணினியிலேயே இருக்கும், Google-க்கு மட்டுமே செல்லும்.",
     dg_pair_body: "உங்கள் பெற்றோரிடம் அவர்களின் ஃபோனில் Study Buddy Parent ஆப்பை நிறுவி இந்தக் குறியீட்டை உள்ளிடச் சொல்லுங்கள். உங்கள் தினசரி கணினி நேர வரம்பு முடிந்தால் அவர்களுக்குச் செய்தி வரும். வேறு எதுவும் பகிரப்படாது.",
     dg_pair_copy: "பெற்றோருக்கான Parent ஆப் இணைப்பை நகலெடுக்கவும்",
     dg_pair_copied: "நகலெடுக்கப்பட்டது. பெற்றோருக்கு அனுப்பவும்.",

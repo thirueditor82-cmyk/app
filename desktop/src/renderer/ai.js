@@ -1,10 +1,12 @@
 // Gemini through Study Buddy's Supabase Edge Function "ask-buddy". No Gemini API key in the app:
 // it is stored on Supabase, and the function only answers signed-in users (a guest is fine).
 // The function adds Buddy's personality and the learner profile on the server.
-import { isConfigured, accessToken, tokenRejected, functionsUrl, anonKey } from './cloud.js';
+import { isConfigured as cloudConfigured, accessToken, tokenRejected, functionsUrl, anonKey } from './cloud.js';
 import { t } from './i18n.js';
+import { testOn, streamDirect } from './testmode.js';
 
-export { isConfigured };
+/** True when Buddy can answer: AI test mode (own key) or Study Buddy's server. */
+export const isConfigured = () => testOn() || cloudConfigured();
 
 /** A File (image or PDF) → Gemini inline data part. */
 export async function filePart(file) {
@@ -26,6 +28,8 @@ export async function streamReply({ profile, languageName, history, prompt, atta
   if (!isConfigured()) throw Object.assign(new Error('not configured'), { code: 'not_configured' });
   const contents = history.filter((m) => m.text).map((m) => ({ role: m.user ? 'user' : 'model', parts: [{ text: m.text }] }));
   contents.push({ role: 'user', parts: attachment ? [attachment, { text: prompt }] : [{ text: prompt }] });
+  // AI test mode: the learner's own key, straight to Google with the chosen model.
+  if (testOn()) return streamDirect({ profile, languageName, contents, onText, signal });
   const body = JSON.stringify({ contents, profile: { name: profile.name, level: profile.level, language: languageName } });
 
   let res;
@@ -89,6 +93,8 @@ export function errorMessage(e) {
     case 'offline': return navigator.onLine ? t('error_generic') : t('error_offline');
     case 'busy': return t('error_busy');
     case 'limit': return t('error_limit');
+    case 'bad_key': return t('error_bad_key');
+    case 'bad_model': return t('error_bad_model');
     case 'blocked': return t('error_blocked');
     default: return navigator.onLine ? t('error_generic') : t('error_offline');
   }
