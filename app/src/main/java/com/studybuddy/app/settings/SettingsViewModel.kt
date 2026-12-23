@@ -13,6 +13,10 @@ import com.studybuddy.app.cloud.BackupRepository
 import com.studybuddy.app.cloud.BackupScheduler
 import com.studybuddy.app.cloud.ClaudeConnector
 import com.studybuddy.app.parent.ParentLink
+import com.studybuddy.app.ai.AiErrors
+import com.studybuddy.app.ai.DirectGeminiService
+import com.studybuddy.app.ai.TestMode
+import com.studybuddy.app.ai.TestModeStore
 import com.studybuddy.app.cloud.CloudAuth
 import com.studybuddy.app.cloud.CloudBackup
 import com.studybuddy.app.cloud.CloudException
@@ -52,6 +56,8 @@ class SettingsViewModel @Inject constructor(
     private val backups: BackupRepository,
     private val claude: ClaudeConnector,
     private val parents: ParentLink,
+    private val testStore: TestModeStore,
+    private val directAi: DirectGeminiService,
     studyDao: StudyDao,
 ) : ViewModel() {
     val user: StateFlow<UserSettings> = settings.user.stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings())
@@ -134,6 +140,27 @@ class SettingsViewModel @Inject constructor(
 
     fun signOut() = viewModelScope.launch {
         claude.forgetLocal(); parents.forgetLocal(); auth.signOut(); BackupScheduler.sync(context, false)
+    }
+
+    // ---------------------------------------------------------------- AI test mode
+    val testMode: StateFlow<TestMode> = testStore.state
+    private val _testTrying = MutableStateFlow(false)
+    val testTrying: StateFlow<Boolean> = _testTrying.asStateFlow()
+
+    fun setTestKey(key: String) { if (key.isNotBlank()) testStore.setKey(key) }
+    fun clearTestKey() = testStore.clearKey()
+    fun setTestModel(model: String) = testStore.setModel(model)
+
+    /** Asks the chosen model for a one-line hello; [onResult] gets the answer (or what went wrong). */
+    fun tryTestModel(onResult: (String) -> Unit) = viewModelScope.launch {
+        _testTrying.value = true
+        val model = testStore.state.value.model
+        val text = runCatching { directAi.tryModel(model) }.fold(
+            { (reply, ms) -> context.getString(R.string.test_ok, TestModeStore.label(model), String.format(java.util.Locale.US, "%.1f", ms / 1000.0), reply) },
+            { AiErrors.message(context, it) },
+        )
+        _testTrying.value = false
+        onResult(text)
     }
 
     // ---------------------------------------------------------------- Parent pairing

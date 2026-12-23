@@ -200,6 +200,9 @@ fun SettingsScreen(navigator: Navigator, vm: SettingsViewModel = hiltViewModel()
             )
         }
 
+        // AI test mode: try any model with your own Gemini key (works without Supabase).
+        AiTestSection(vm) { action -> guarded(action) }
+
         if (vm.cloudConfigured) {
             // Parent: pair a parent's phone (Study Buddy Parent gets "limit reached" alerts).
             SectionLabel(stringResource(R.string.parent_section))

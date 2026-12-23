@@ -176,7 +176,7 @@
     <string name="file_not_supported">Elige una foto o un PDF (hasta 15 MB)</string>
     <string name="default_photo_prompt">Ayúdame con lo que hay en esta foto, por favor.</string>
     <string name="default_pdf_prompt">Ayúdame a entender este documento, por favor.</string>
-    <string name="error_not_configured">Buddy aún no está conectado. Añade los secretos de Supabase (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, GEMINI_API_KEY) en GitHub y vuelve a compilar la app.</string>
+    <string name="error_not_configured">Buddy aún no está conectado. Para probarlo ya, añade tu clave gratis de Gemini en Ajustes → Modo de prueba de IA.</string>
     <string name="error_blocked">Buddy no puede ayudar con eso. ¡Probemos con otra pregunta!</string>
     <string name="camera_hint">Encaja el problema o la página dentro de la pantalla</string>
     <string name="camera_error">La cámara no pudo iniciarse. Inténtalo de nuevo.</string>
@@ -404,4 +404,20 @@
     <string name="parent_paired">Vinculado con el teléfono de un padre o madre</string>
     <string name="parent_not_paired">Aún no vinculado con un padre o madre</string>
     <string name="parent_pair_another">Vincular el teléfono de un padre o madre</string>
+
+    <!-- AI test mode -->
+    <string name="test_section">Modo de prueba de IA</string>
+    <string name="test_key">Tu clave de Gemini</string>
+    <string name="test_key_none">Sin configurar</string>
+    <string name="test_key_set">Activado (clave que termina en %1$s)</string>
+    <string name="test_key_hint">Pega aquí tu clave</string>
+    <string name="test_key_get">Consigue una clave gratis en aistudio.google.com/apikey (Create API key) y pégala aquí.</string>
+    <string name="test_model">Modelo de IA</string>
+    <string name="test_model_other">O escribe el nombre de cualquier modelo</string>
+    <string name="test_try">Probar este modelo</string>
+    <string name="test_ok">%1$s respondió en %2$s s:\n\n%3$s</string>
+    <string name="test_remove">Quitar clave</string>
+    <string name="test_body">Para probar Buddy antes de configurar el servidor de Study Buddy. Con una clave, Buddy habla directamente con Google usando el modelo que elijas. La clave se queda en este teléfono y solo va a Google.</string>
+    <string name="error_bad_key">Tu clave de Gemini no funcionó. Revísala en Ajustes → Modo de prueba de IA.</string>
+    <string name="error_bad_model">Ese modelo de IA no está disponible con tu clave. Elige otro en Ajustes → Modo de prueba de IA.</string>
 </resources>

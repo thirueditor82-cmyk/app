@@ -176,7 +176,7 @@
     <string name="file_not_supported">ஒரு புகைப்படம் அல்லது PDF-ஐத் தேர்ந்தெடுக்கவும் (15 MB வரை)</string>
     <string name="default_photo_prompt">இந்தப் புகைப்படத்தில் உள்ளதைப் புரிந்துகொள்ள உதவுங்கள்.</string>
     <string name="default_pdf_prompt">இந்த ஆவணத்தைப் புரிந்துகொள்ள உதவுங்கள்.</string>
-    <string name="error_not_configured">Buddy இன்னும் இணைக்கப்படவில்லை. GitHub-இல் Supabase ரகசியங்களை (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, GEMINI_API_KEY) சேர்த்து ஆப்பை மீண்டும் உருவாக்குங்கள்.</string>
+    <string name="error_not_configured">Buddy இன்னும் இணைக்கப்படவில்லை. இப்போதே சோதிக்க, அமைப்புகள் → AI சோதனை முறையில் உங்கள் இலவச Gemini சாவியைச் சேர்க்கவும்.</string>
     <string name="error_blocked">இதற்கு Buddy-யால் உதவ முடியாது. வேறு கேள்வியைக் கேட்டுப் பார்ப்போம்!</string>
     <string name="camera_hint">கேள்வியையோ பக்கத்தையோ திரைக்குள் வையுங்கள்</string>
     <string name="camera_error">கேமரா தொடங்கவில்லை. மீண்டும் முயலுங்கள்.</string>
@@ -404,4 +404,20 @@
     <string name="parent_paired">பெற்றோரின் ஃபோனுடன் இணைக்கப்பட்டது</string>
     <string name="parent_not_paired">இன்னும் பெற்றோருடன் இணைக்கப்படவில்லை</string>
     <string name="parent_pair_another">பெற்றோரின் ஃபோனை இணைக்கவும்</string>
+
+    <!-- AI test mode -->
+    <string name="test_section">AI சோதனை முறை</string>
+    <string name="test_key">உங்கள் Gemini சாவி</string>
+    <string name="test_key_none">அமைக்கப்படவில்லை</string>
+    <string name="test_key_set">இயக்கத்தில் (சாவி முடிவு %1$s)</string>
+    <string name="test_key_hint">உங்கள் சாவியை இங்கே ஒட்டவும்</string>
+    <string name="test_key_get">aistudio.google.com/apikey-இல் இலவச சாவியை உருவாக்கி (Create API key), இங்கே ஒட்டவும்.</string>
+    <string name="test_model">AI மாடல்</string>
+    <string name="test_model_other">அல்லது எந்த மாடல் பெயரையும் தட்டச்சு செய்யவும்</string>
+    <string name="test_try">இந்த மாடலைச் சோதிக்கவும்</string>
+    <string name="test_ok">%1$s %2$s வினாடியில் பதிலளித்தது:\n\n%3$s</string>
+    <string name="test_remove">சாவியை நீக்கு</string>
+    <string name="test_body">Study Buddy சர்வர் அமைக்கப்படுவதற்கு முன் Buddy-ஐச் சோதிக்க. சாவி இருந்தால், நீங்கள் தேர்ந்த மாடலுடன் Buddy நேரடியாக Google-உடன் பேசும். சாவி இந்த ஃபோனிலேயே இருக்கும், Google-க்கு மட்டுமே செல்லும்.</string>
+    <string name="error_bad_key">உங்கள் Gemini சாவி வேலை செய்யவில்லை. அமைப்புகள் → AI சோதனை முறையில் சரிபார்க்கவும்.</string>
+    <string name="error_bad_model">இந்த AI மாடல் உங்கள் சாவியுடன் கிடைக்கவில்லை. அமைப்புகள் → AI சோதனை முறையில் வேறொன்றைத் தேர்ந்தெடுக்கவும்.</string>
 </resources>

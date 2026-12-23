@@ -14,6 +14,8 @@ object AiErrors {
         return when {
             error is AiNotConfiguredException || code == "not_configured" -> context.getString(R.string.error_not_configured)
             code == "limit" -> context.getString(R.string.error_limit)
+            code == "bad_key" -> context.getString(R.string.error_bad_key)
+            code == "bad_model" -> context.getString(R.string.error_bad_model)
             code == "busy" -> context.getString(R.string.error_busy)
             code == "blocked" -> context.getString(R.string.error_blocked)
             code == "offline" || error is UnknownHostException || error is SocketTimeoutException ||

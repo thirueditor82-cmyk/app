@@ -10,10 +10,8 @@ import com.studybuddy.app.core.data.prefs.SettingsRepository
 import com.studybuddy.app.settings.Languages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.fold
@@ -39,10 +37,6 @@ class SupabaseAiService @Inject constructor(
     private val settings: SettingsRepository,
     private val auth: CloudAuth,
 ) : AiService {
-
-    companion object {
-        private val WORD = Regex("""\S+\s*|\s+""")
-    }
 
     override fun isConfigured(): Boolean = SupabaseConfig.isConfigured
 
@@ -120,12 +114,4 @@ class SupabaseAiService @Inject constructor(
 
     override suspend fun generate(prompt: String, attachment: Attachment?, json: Boolean): String =
         chunks(emptyList(), prompt, attachment, json).fold(StringBuilder()) { sb, s -> sb.append(s) }.toString()
-
-    /** Splits a streamed chunk into words so the reply appears word by word. */
-    private suspend fun FlowCollector<String>.emitWords(chunk: String) {
-        for (match in WORD.findAll(chunk)) {
-            emit(match.value)
-            delay(14)
-        }
-    }
 }

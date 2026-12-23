@@ -90,7 +90,7 @@
     <string name="focus_guard">Focus Guard</string>
     <string name="reports">Reports</string>
     <string name="settings">Settings</string>
-    <string name="error_not_configured">Buddy isn\'t connected yet. Add the Supabase secrets (SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, GEMINI_API_KEY) in GitHub and rebuild the app.</string>
+    <string name="error_not_configured">Buddy isn\'t connected yet. To try Buddy now, add your free Gemini key in Settings → AI test mode.</string>
     <string name="error_offline">You seem to be offline. Check your internet and try again.</string>
     <string name="error_busy">Buddy is a little busy right now. Please try again in a minute.</string>
     <string name="error_blocked">Buddy can\'t help with that one. Let\'s try a different question!</string>
@@ -410,4 +410,20 @@
     <string name="parent_paired">Paired with a parent\'s phone</string>
     <string name="parent_not_paired">Not paired with a parent yet</string>
     <string name="parent_pair_another">Pair a parent\'s phone</string>
+
+    <!-- AI test mode -->
+    <string name="test_section">AI test mode</string>
+    <string name="test_key">Your Gemini key</string>
+    <string name="test_key_none">Not set</string>
+    <string name="test_key_set">On (key ending %1$s)</string>
+    <string name="test_key_hint">Paste your key here</string>
+    <string name="test_key_get">Get a free key at aistudio.google.com/apikey (Create API key), then paste it here.</string>
+    <string name="test_model">AI model</string>
+    <string name="test_model_other">Or type any model name</string>
+    <string name="test_try">Test this model</string>
+    <string name="test_ok">%1$s answered in %2$s s:\n\n%3$s</string>
+    <string name="test_remove">Remove key</string>
+    <string name="test_body">For testing Buddy before Study Buddy\'s server is set up. With a key, Buddy talks to Google directly using the model you pick. The key stays on this phone and goes only to Google.</string>
+    <string name="error_bad_key">Your Gemini key didn\'t work. Check it in Settings → AI test mode.</string>
+    <string name="error_bad_model">That AI model isn\'t available with your key. Pick another one in Settings → AI test mode.</string>
 </resources>
