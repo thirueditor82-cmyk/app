@@ -266,7 +266,7 @@
     <string name="info_boot_title">Restart after reboot</string>
     <string name="info_boot_body">If Focus Guard was on, it starts again after your phone restarts so limits keep working.</string>
     <string name="info_privacy_title">Your data stays on your phone</string>
-    <string name="info_privacy_body">App usage and limits are stored only on this phone and are never uploaded or shared. Your questions to Buddy are sent to Google\'s Gemini AI to get an answer. Chats and plans leave the phone only if you sign in and back up.</string>
+    <string name="info_privacy_body">App usage and limits are stored only on this phone and are never uploaded or shared. Your questions to Buddy are sent to Google\'s Gemma and Gemini AI to get an answer. Chats and plans leave the phone only if you sign in and back up.</string>
     <string name="info_control_title">You\'re in control</string>
     <string name="info_control_body">You can change limits, pause Focus Guard, or remove permissions in Android Settings at any time. A parent can set a 4-digit PIN so limits can\'t be changed without them.</string>
     <string name="weekly_report">Weekly report</string>
@@ -302,7 +302,7 @@
     <string name="pin_explainer">The parent PIN is needed to turn Focus Guard off, loosen limits or unlock an app early.</string>
     <string name="change_pin">Change PIN</string>
     <string name="remove_pin">Remove PIN</string>
-    <string name="privacy_body">Your chats, flashcards, quizzes, plans and phone-usage data are stored on this phone. Usage data is never uploaded. When you ask Buddy something, your message (and any photo or PDF you attach) goes through the Study Buddy server on Supabase to Google\'s Gemini AI to create the answer. If you sign in and back up, your chats, flashcards, exams and plans are saved in your account too.</string>
+    <string name="privacy_body">Your chats, flashcards, quizzes, plans and phone-usage data are stored on this phone. Usage data is never uploaded. When you ask Buddy something, your message (and any photo or PDF you attach) goes through the Study Buddy server on Supabase to Google\'s Gemma and Gemini AI to create the answer. If you sign in and back up, your chats, flashcards, exams and plans are saved in your account too.</string>
     <string name="delete_all_data">Delete all my data</string>
     <string name="delete_all_confirm">This deletes all chats, flashcards, quizzes, plans, limits and settings from this phone. This can\'t be undone.</string>
     <string name="about_body">Study Buddy %1$s\nA friendly AI study companion. Answers are made by AI and can sometimes be wrong, so check important facts.</string>

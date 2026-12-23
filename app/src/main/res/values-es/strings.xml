@@ -304,7 +304,7 @@
     <string name="info_boot_title">Se reinicia tras reiniciar el teléfono</string>
     <string name="info_boot_body">Si Focus Guard estaba activo, vuelve a empezar cuando el teléfono se reinicia para que los límites sigan funcionando.</string>
     <string name="info_privacy_title">Tus datos se quedan en tu teléfono</string>
-    <string name="info_privacy_body">El uso de apps y los límites se guardan solo en este teléfono y nunca se suben ni se comparten. Tus preguntas a Buddy se envían a la IA Gemini de Google para obtener una respuesta. Los chats y planes solo salen del teléfono si inicias sesión y haces una copia.</string>
+    <string name="info_privacy_body">El uso de apps y los límites se guardan solo en este teléfono y nunca se suben ni se comparten. Tus preguntas a Buddy se envían a la IA Gemma y Gemini de Google para obtener una respuesta. Los chats y planes solo salen del teléfono si inicias sesión y haces una copia.</string>
     <string name="info_control_title">Tú tienes el control</string>
     <string name="info_control_body">Puedes cambiar los límites, pausar Focus Guard o quitar permisos en Ajustes de Android cuando quieras. Un padre o madre puede poner un PIN de 4 dígitos para que los límites no se cambien sin su permiso.</string>
     <string name="report_needs_usage">Permite el acceso al uso en Focus Guard para ver aquí tu tiempo de pantalla.</string>
@@ -313,7 +313,7 @@
     <string name="pin_explainer">El PIN parental se necesita para desactivar Focus Guard, suavizar límites o desbloquear una app antes de tiempo.</string>
     <string name="change_pin">Cambiar PIN</string>
     <string name="remove_pin">Quitar PIN</string>
-    <string name="privacy_body">Tus chats, tarjetas, cuestionarios, planes y datos de uso del teléfono se guardan en este teléfono. Los datos de uso nunca se suben. Cuando le preguntas algo a Buddy, tu mensaje (y cualquier foto o PDF adjunto) pasa por el servidor de Study Buddy en Supabase hasta la IA Gemini de Google para crear la respuesta. Si inicias sesión y haces una copia, tus chats, tarjetas, exámenes y planes también se guardan en tu cuenta.</string>
+    <string name="privacy_body">Tus chats, tarjetas, cuestionarios, planes y datos de uso del teléfono se guardan en este teléfono. Los datos de uso nunca se suben. Cuando le preguntas algo a Buddy, tu mensaje (y cualquier foto o PDF adjunto) pasa por el servidor de Study Buddy en Supabase hasta la IA Gemma y Gemini de Google para crear la respuesta. Si inicias sesión y haces una copia, tus chats, tarjetas, exámenes y planes también se guardan en tu cuenta.</string>
     <string name="delete_all_confirm">Esto borra todos los chats, tarjetas, cuestionarios, planes, límites y ajustes de este teléfono. No se puede deshacer.</string>
     <string name="about_body">Study Buddy %1$s\nUn compañero de estudio con IA. Las respuestas las crea la IA y a veces pueden fallar, así que comprueba los datos importantes.</string>
     <string-array name="tips_memory">

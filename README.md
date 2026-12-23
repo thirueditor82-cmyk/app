@@ -1,6 +1,6 @@
 # Study Buddy
 
-A friendly AI study companion for Android: a chat-first tutor (Gemini through a Supabase Edge Function), eight study tools, and **Focus Guard**, which tracks screen time and gently locks distracting apps.
+A friendly AI study companion for Android: a chat-first tutor (Google's Gemma 4, with Gemini as backup, through a Supabase Edge Function), eight study tools, and **Focus Guard**, which tracks screen time and gently locks distracting apps.
 
 Kotlin · Jetpack Compose · Material 3 · MVVM · Hilt · Room · DataStore · WorkManager · CameraX · Supabase (AI function, sign-in, cloud backup, downloads) · min SDK 26
 
@@ -19,7 +19,7 @@ Buddy's AI, sign-in and cloud backup run on [Supabase](https://supabase.com). Th
    `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `GEMINI_API_KEY`.
 5. Run the **Supabase backend** workflow (Actions tab → Run workflow), then re-run **Build APK** and **Build Windows app**.
 
-The backend workflow (`.github/workflows/supabase.yml`) creates the tables (`supabase/migrations/`), turns on guest sign-ins, stores the Gemini key and deploys the `ask-buddy` function (`supabase/functions/ask-buddy/`). It allows 300 questions per user per day (`BUDDY_DAILY_LIMIT`). Optional: in Supabase → Authentication, change the email templates and the Site URL used in confirmation emails.
+The backend workflow (`.github/workflows/supabase.yml`) creates the tables (`supabase/migrations/`), turns on guest sign-ins, stores the Gemini key and deploys the `ask-buddy` function (`supabase/functions/ask-buddy/`). It allows 300 questions per user per day (`BUDDY_DAILY_LIMIT`). Buddy answers with Gemma 4 (`gemma-4-26b-a4b-it`) and switches to Gemini 2.5 Flash when Gemma is busy; both use the same Gemini API key. To change the order, set the `BUDDY_MODELS` secret on Supabase (e.g. `gemma-4-31b-it,gemini-2.5-flash`). Optional: in Supabase → Authentication, change the email templates and the Site URL used in confirmation emails.
 
 Without the secrets, the apps still run, but Buddy replies "Buddy isn't connected yet". The model is set in `supabase/functions/ask-buddy/index.ts` (`MODEL = "gemini-2.5-flash"`).
 

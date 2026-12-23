@@ -1,12 +1,19 @@
-// ask-buddy: Study Buddy's only way to reach Gemini.
+// ask-buddy: Study Buddy's only way to reach Google's AI (Gemma 4 first, Gemini as backup).
 // The Gemini API key lives in this function's secrets (GEMINI_API_KEY), never in the apps.
+// Gemma 4 runs on Google's cloud through the same Gemini API and key, so nothing new to set up.
 // Every request must come from a signed-in user (a guest/anonymous account is fine) and is
 // counted against a daily limit so the key can't be abused.
 import { cleanContents, errorCode, systemInstruction, toBuddyStream } from './logic.ts';
 
-const MODEL = 'gemini-2.5-flash';
+/**
+ * Models to try, in order: Gemma 4 (26B mixture-of-experts: quick, strong, reads images), then
+ * Gemini 2.5 Flash if Gemma is busy, down or refuses a request. Change with the BUDDY_MODELS
+ * secret, e.g. "gemma-4-31b-it,gemini-2.5-flash".
+ */
+const MODELS = (Deno.env.get('BUDDY_MODELS') ?? 'gemma-4-26b-a4b-it,gemini-2.5-flash')
+  .split(',').map((m) => m.trim()).filter((m) => /^[a-z0-9.\-]+$/.test(m));
 const GEMINI_BASE = Deno.env.get('GEMINI_BASE_URL') ?? 'https://generativelanguage.googleapis.com'; // overridable for tests
-const GEMINI = `${GEMINI_BASE}/v1beta/models/${MODEL}:streamGenerateContent?alt=sse`;
+const streamUrl = (model: string) => `${GEMINI_BASE}/v1beta/models/${model}:streamGenerateContent?alt=sse`;
 const DAILY_LIMIT = Number(Deno.env.get('BUDDY_DAILY_LIMIT') ?? '300');
 const MAX_BODY = 24_000_000;
 
@@ -14,6 +21,7 @@ const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Expose-Headers': 'x-buddy-model',
 };
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -61,24 +69,37 @@ Deno.serve(async (req) => {
     return json(400, { error: 'bad_request' });
   }
 
-  const gemini = await fetch(GEMINI, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemInstruction(body?.profile) }] },
-      contents,
-      generationConfig: {
-        temperature: body?.json ? 0.4 : 0.7,
-        ...(body?.json ? { responseMimeType: 'application/json' } : {}),
-      },
-    }),
+  const request = JSON.stringify({
+    systemInstruction: { parts: [{ text: systemInstruction(body?.profile) }] },
+    contents,
+    generationConfig: {
+      temperature: body?.json ? 0.4 : 0.7,
+      ...(body?.json ? { responseMimeType: 'application/json' } : {}),
+    },
   });
-  if (!gemini.ok || !gemini.body) {
-    console.error('gemini error', gemini.status, (await gemini.text()).slice(0, 500));
-    const e = errorCode(gemini.status);
-    return json(e.status, { error: e.error });
+
+  // Try each model until one starts answering; the learner never sees which one it was.
+  let lastStatus = 502;
+  for (const model of MODELS) {
+    let reply: Response;
+    try {
+      reply = await fetch(streamUrl(model), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: request,
+      });
+    } catch (e) {
+      console.error(model, 'unreachable', String(e));
+      continue;
+    }
+    if (reply.ok && reply.body) {
+      return new Response(toBuddyStream(reply.body), {
+        headers: { ...CORS, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Buddy-Model': model },
+      });
+    }
+    lastStatus = reply.status;
+    console.error(model, 'error', reply.status, (await reply.text()).slice(0, 500));
   }
-  return new Response(toBuddyStream(gemini.body), {
-    headers: { ...CORS, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache' },
-  });
+  const e = errorCode(lastStatus);
+  return json(e.status, { error: e.error });
 });
